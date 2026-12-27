@@ -166,7 +166,7 @@ export class Connect {
       if (stop.aborted || (await this.o.afterInstall(ai))) return null;
       const output = redact(`${r.stdout}\n${r.stderr}\n${r.spawnError ?? ""}`).trim().split(/\r?\n/).slice(-12).join("\n");
       return r.code === 0
-        ? { note: `The installer finished, but ${LABEL[ai]} isn't found yet. Close ai-connectors and open it again.`, output }
+        ? { note: `The installer finished, but ${LABEL[ai]} isn't found yet. Close Cornerdesk and open it again.`, output }
         : { note: r.timedOut ? "The installer took too long and was stopped." : "The installer didn't finish.", output };
     });
   }

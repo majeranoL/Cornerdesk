@@ -33,10 +33,10 @@ body:
   - type: input
     id: version
     attributes:
-      label: ai-connectors version
+      label: Cornerdesk version
       description: ai-connectors --version, or the version in the installer's name.
     validations:
       required: true
   - type: markdown
     attributes:
-      value: Please don't paste login tokens, API keys or private code. ai-connectors never needs them to debug a problem.
+      value: Please don't paste login tokens, API keys or private code. Cornerdesk never needs them to debug a problem.

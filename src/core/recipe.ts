@@ -593,7 +593,7 @@ export async function loadRecipe(dir: string, file?: string): Promise<Recipe> {
 
 export function recipeToYaml(recipe: Recipe): string {
   const header =
-    "# ai-connectors recipe: who plans, who builds, who reviews.\n" +
+    "# Cornerdesk recipe: who plans, who builds, who reviews.\n" +
     "# With a team, every member with a role works on that role's steps at the same time.\n" +
     "# Each phase: an author does the work, a reviewer checks it, and the loop\n" +
     "# stops when no blocking findings are left or maxRounds is reached.\n";

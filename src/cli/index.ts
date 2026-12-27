@@ -447,7 +447,7 @@ program
   .action(async (opts: { port: number }) => {
     const { startApp } = await import("../desktop/server.js");
     const app = await startApp({ configDir: join(homedir(), ".ai-connectors", "app"), port: opts.port });
-    print(`ai-connectors app: ${app.launchUrl}`);
+    print(`Cornerdesk app: ${app.launchUrl}`);
     print("Open that link once in your browser (it carries a one-time key). Ctrl+C to close.");
     // Ctrl+C pauses any running task and ends its agents' programs before the app goes away.
     process.once("SIGINT", () => {

@@ -78,7 +78,7 @@ async function main(): Promise<void> {
   try {
     server = await startApp({ configDir: join(homedir(), ".ai-connectors", "app"), openUrl: (url) => void shell.openExternal(url), takePictures, openHands, keepAwake });
   } catch (err) {
-    dialog.showErrorBox("ai-connectors couldn't start", (err as Error).message);
+    dialog.showErrorBox("Cornerdesk couldn't start", (err as Error).message);
     app.quit();
     return;
   }
@@ -111,7 +111,7 @@ async function main(): Promise<void> {
     height: 880,
     minWidth: 900,
     minHeight: 600,
-    title: "ai-connectors",
+    title: "Cornerdesk",
     backgroundColor: COLORS.bg![look === "light" || (look === "system" && !nativeTheme.shouldUseDarkColors) ? 1 : 0],
     webPreferences: {
       preload: join(here, "..", "..", "desktop", "preload.cjs"),

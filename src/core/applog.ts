@@ -59,7 +59,7 @@ export function recentProblems(lines = 150, file = logFile()): string[] {
 /** A report to paste into an issue: versions, the system and the newest problems, with keys blanked out. */
 export function problemReport(info: { version: string; electron?: string | undefined; tools?: string[] }, file = logFile()): string {
   const lines = [
-    "ai-connectors problem report",
+    "Cornerdesk problem report",
     `version: ${info.version}`,
     `system: ${platform()} ${release()} (${arch()})`,
     `node: ${process.versions.node}${info.electron ? `, electron: ${info.electron}` : ""}`,

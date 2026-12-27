@@ -160,7 +160,7 @@ export function lookPrompt(check: PageCheck): string {
 export function pagesForQa(check: PageCheck | null | undefined, canLook: boolean): string | null {
   const seen = (check?.pages ?? []).filter((p) => !p.login && !p.onlyYou);
   if (!seen.length) return null;
-  const lines = ["ai-connectors opened the pages this change shows on."];
+  const lines = ["Cornerdesk opened the pages this change shows on."];
   if (canLook && seen.some((p) => p.pictures.length)) {
     lines.push("Look at each picture with Read before you judge how a page looks:");
     for (const p of seen) for (const x of p.pictures) lines.push(`- ${p.page} at ${x.width} pixels wide: ${x.file}`);

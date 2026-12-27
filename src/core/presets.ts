@@ -425,7 +425,7 @@ export function applyProviderOffice(recipe: Recipe, providerId: string, installe
     `Saved the software team on ${office.agents[pro]!.label} and ${office.agents[flash]!.label} only, through Claude Code, with token saving on.`,
     `PM, Frontend and Backend use ${pro} (${office.agents[pro]!.model}); Designer, QA and DevOps use ${flash} (${office.agents[flash]!.model}).`,
     env
-      ? `Claude Code gets the key from ${env} if it's set, or from the key saved in the app. ai-connectors never writes it into the project.`
+      ? `Claude Code gets the key from ${env} if it's set, or from the key saved in the app. Cornerdesk never writes it into the project.`
       : "This provider needs no key.",
   ];
   return { office, lines };

@@ -38,7 +38,7 @@ export async function memoryBlock(repoDir: string, brain: Brain): Promise<string
   const notes = await brain.memoryNotes(NOTES_BUDGET);
   const lines = [
     START,
-    "## Shared memory (kept up to date by ai-connectors)",
+    "## Shared memory (kept up to date by Cornerdesk)",
     "",
     `Claude Code and Codex share one memory for this project. It lives in \`${where}\` (an Obsidian folder), and this section is a copy of it.`,
     "Change the notes there, or with `ai-connectors memory`, not here: this section is rewritten when the memory changes.",

@@ -218,7 +218,7 @@ async function keepOutOfGit(worktreeDir: string, path: string): Promise<void> {
     const exclude = join(info, "exclude");
     const now = existsSync(exclude) ? await readFile(exclude, "utf8") : "";
     // Any folder's node_modules, so one line does for all of them.
-    if (!/^node_modules$/m.test(now)) await appendFile(exclude, `${now && !now.endsWith("\n") ? "\n" : ""}# added by ai-connectors for run branches\nnode_modules\n`);
+    if (!/^node_modules$/m.test(now)) await appendFile(exclude, `${now && !now.endsWith("\n") ? "\n" : ""}# added by Cornerdesk for run branches\nnode_modules\n`);
   }
 }
 

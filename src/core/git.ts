@@ -362,7 +362,7 @@ export async function discardChanges(repoDir: string, worktree: { path: string; 
 async function identity(repoDir: string): Promise<{ name: string; email: string }> {
   const name = await git(repoDir, ["config", "user.name"]).catch(() => "");
   const email = await git(repoDir, ["config", "user.email"]).catch(() => "");
-  return { name: name || "ai-connectors", email: email || "ai-connectors@localhost" };
+  return { name: name || "Cornerdesk", email: email || "ai-connectors@localhost" };
 }
 
 /**

@@ -127,7 +127,7 @@ export function renderContext(c: Conversation, maxTurns: number): string {
     const t = turns[i]!;
     let text = t.text.trim();
     if (text.length > MAX_TURN_CHARS) text = text.slice(0, MAX_TURN_CHARS) + " …(cut)";
-    const who = t.from === "you" ? "Person" : `ai-connectors (written by ${labelOf(t.agent ?? "claude")})`;
+    const who = t.from === "you" ? "Person" : `Cornerdesk (written by ${labelOf(t.agent ?? "claude")})`;
     const line = `${who}: ${text}`;
     if (size + line.length > MAX_CONTEXT_CHARS) break;
     lines.unshift(line);
@@ -148,7 +148,7 @@ export async function writeConversationNote(brain: Brain, c: Conversation): Prom
     `# ${c.title.replace(/\n/g, " ")}`,
     "",
     ...c.turns.flatMap((t) => {
-      const who = t.from === "you" ? "**You**" : `**ai-connectors** _(${labelOf(t.agent ?? "claude")}${t.reviewer ? `, checked by ${labelOf(t.reviewer)}` : ""})_`;
+      const who = t.from === "you" ? "**You**" : `**Cornerdesk** _(${labelOf(t.agent ?? "claude")}${t.reviewer ? `, checked by ${labelOf(t.reviewer)}` : ""})_`;
       return [`${who} · ${t.at.slice(0, 16).replace("T", " ")}`, "", t.text.trim(), ""];
     }),
   ].join("\n");

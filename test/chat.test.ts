@@ -77,7 +77,7 @@ describe("one-AI chat", () => {
     expect(first.reply).toMatchObject({ from: "ai", agent: "claude", kind: "question", status: "done" });
     expect(first.reply.text).toBe("The parser lives in `src/parse.ts`.");
     expect(claude.calls[0]!.access).toBe("read");
-    expect(claude.calls[0]!.prompt).toContain("one assistant called ai-connectors");
+    expect(claude.calls[0]!.prompt).toContain("one assistant called Cornerdesk");
     expect(claude.calls[0]!.prompt).toContain("(this is the first message)");
 
     const second = await chatTurn("Rename parse to parseInput", { repoDir: dir, recipe, adapters: { claude, codex }, conversation: first.conversation.id });
@@ -85,7 +85,7 @@ describe("one-AI chat", () => {
     expect(codex.calls[0]!.access).toBe("write");
     expect(codex.calls[0]!.cwd).toBe(dir); // straight into the checkout
     expect(codex.calls[0]!.prompt).toContain("Person: Where is the parser?");
-    expect(codex.calls[0]!.prompt).toContain("ai-connectors (written by Claude): The parser lives in `src/parse.ts`.");
+    expect(codex.calls[0]!.prompt).toContain("Cornerdesk (written by Claude): The parser lives in `src/parse.ts`.");
     expect(second.reply.text).toContain("Renamed `parse` to `parseInput`.");
     expect(second.reply.text).toContain("`src/parse.ts`");
     expect(second.reply.text).toContain("Claude checked it: Looks right.");
@@ -123,7 +123,7 @@ describe("one-AI chat", () => {
     const c = store.create("hi");
     for (let i = 0; i < 30; i++) c.turns.push({ at: "", from: i % 2 ? "ai" : "you", text: `m${i}`, agent: "codex" });
     const ctx = renderContext(c, 4);
-    expect(ctx.split("\n\n")).toEqual(["Person: m26", "ai-connectors (written by Codex): m27", "Person: m28", "ai-connectors (written by Codex): m29"]);
+    expect(ctx.split("\n\n")).toEqual(["Person: m26", "Cornerdesk (written by Codex): m27", "Person: m28", "Cornerdesk (written by Codex): m29"]);
     expect(renderContext(c, 0)).toBe("");
   });
 });

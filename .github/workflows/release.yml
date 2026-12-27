@@ -65,4 +65,4 @@ jobs:
           cd files
           sha256sum * > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes \
-            --title "ai-connectors ${GITHUB_REF_NAME#v}" *
+            --title "Cornerdesk ${GITHUB_REF_NAME#v}" *

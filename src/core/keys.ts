@@ -133,7 +133,7 @@ export class KeyStore {
   }
 
   set(envName: string, key: string): void {
-    if (!ENV_NAME.test(envName)) throw new KeyError(`"${envName}" isn't a key name ai-connectors uses.`);
+    if (!ENV_NAME.test(envName)) throw new KeyError(`"${envName}" isn't a key name Cornerdesk uses.`);
     const value = key.trim();
     const bad = keyProblem(value);
     if (bad) throw new KeyError(bad);

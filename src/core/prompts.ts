@@ -156,8 +156,8 @@ function inlineBaton(b: Baton, path: string, lean = false): string {
 function teamHeader(ctx: PromptContext): string[] {
   const cli = toolName(ctx.agent);
   const lines = [
-    `You are ${ctx.name}, a ${cli} agent in a team that works on this task through ai-connectors.`,
-    "ai-connectors passes the work between the team. The baton below is the shared record of what was decided and what is still open.",
+    `You are ${ctx.name}, a ${cli} agent in a team that works on this task through Cornerdesk.`,
+    "Cornerdesk passes the work between the team. The baton below is the shared record of what was decided and what is still open.",
     "Read it first and build on it: do not redo finished work or undo earlier decisions without saying why.",
     ...(ctx.pm ? [`${ctx.pm}, the project manager, gave you this job and reads your report.`] : []),
     "",
@@ -197,8 +197,8 @@ function header(ctx: PromptContext): string {
   const me = agentLabel(ctx.agent, ctx.worker ?? 1);
   if (ctx.conversation !== undefined && ctx.conversation !== null) return chatHeader(ctx, me, partner);
   const lines = ctx.name ? teamHeader(ctx) : [
-    `You are ${me}, working with ${partner} through ai-connectors.`,
-    "ai-connectors passes the work between you two. The baton below is the shared record of what was decided and what is still open.",
+    `You are ${me}, working with ${partner} through Cornerdesk.`,
+    "Cornerdesk passes the work between you two. The baton below is the shared record of what was decided and what is still open.",
     "Read it first and build on it: do not redo finished work or undo earlier decisions without saying why.",
     "",
     `Task: ${ctx.task}`,
@@ -224,9 +224,9 @@ function header(ctx: PromptContext): string {
 function chatHeader(ctx: PromptContext, me: string, partner: string): string {
   const lines = [
     ctx.name
-      ? `You are ${ctx.name}, a ${toolName(ctx.agent)} agent in a team. The team's members take turns behind one assistant called ai-connectors, which the person chats with as if it were one AI.`
-      : `You are ${me}. You and ${partner} take turns behind one assistant called ai-connectors, which the person chats with as if it were one AI.`,
-    "Speak as ai-connectors: say \"I\", not your own name, and don't mention the hand-over unless the person asks.",
+      ? `You are ${ctx.name}, a ${toolName(ctx.agent)} agent in a team. The team's members take turns behind one assistant called Cornerdesk, which the person chats with as if it were one AI.`
+      : `You are ${me}. You and ${partner} take turns behind one assistant called Cornerdesk, which the person chats with as if it were one AI.`,
+    "Speak as Cornerdesk: say \"I\", not your own name, and don't mention the hand-over unless the person asks.",
     `The conversation so far is below, oldest first. Some earlier answers were written by ${ctx.name ? "other members" : "the other agent"}; treat them as your own and build on them.`,
     "",
     "<conversation>",
@@ -445,13 +445,13 @@ export function buildPrompt(ctx: PromptContext): string {
     );
   } else if (phase.kind === "build" && role === "fix" && ctx.baton.openFindings.some((f) => /^(Tests failed|The app check failed):/.test(f.note))) {
     parts.push(
-      `Your job (${phase.name}, fixing what QA found): ai-connectors ran its checks on your changes and they failed. Fix the code so they pass.`,
+      `Your job (${phase.name}, fixing what QA found): Cornerdesk ran its checks on your changes and they failed. Fix the code so they pass.`,
       `Don't skip, delete or loosen tests to make them pass. If a test itself is wrong, fix it and say why in your summary. ${COPY_NOTE}`,
       "",
       "What failed:",
       findingsList(ctx.baton),
       "",
-      ctx.testCommand ? `Run \`${ctx.testCommand}\` again when you are done; ai-connectors runs it again too.` : "Run the tests again when you are done.",
+      ctx.testCommand ? `Run \`${ctx.testCommand}\` again when you are done; Cornerdesk runs it again too.` : "Run the tests again when you are done.",
       WORK_FORMAT + " Leave plan and parts as null.",
     );
   } else if (phase.kind === "build" && role === "fix") {
@@ -473,9 +473,9 @@ export function buildPrompt(ctx: PromptContext): string {
         : "See them with `git diff` and `git status`, or read the files listed in the baton.",
       "Check them against the plan and the task: correctness, missing pieces, tests, and anything unsafe.",
       ctx.checked?.passed
-        ? `ai-connectors already ran \`${ctx.checked.command}\` on this branch and it passed, so you don't need to run it again. Look for what the tests don't cover.`
+        ? `Cornerdesk already ran \`${ctx.checked.command}\` on this branch and it passed, so you don't need to run it again. Look for what the tests don't cover.`
         : ctx.checked?.missing
-          ? `ai-connectors couldn't run \`${ctx.checked.command}\` on this computer. That is on the person's checklist already, so don't report it.`
+          ? `Cornerdesk couldn't run \`${ctx.checked.command}\` on this computer. That is on the person's checklist already, so don't report it.`
           : "",
       ctx.pages ?? "",
       ...focusNote(ctx),

@@ -48,15 +48,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/majeranoL/ai-connectors.git"
+    "url": "git+https://github.com/majeranoL/cornerdesk.git"
   },
-  "homepage": "https://github.com/majeranoL/ai-connectors#readme",
+  "homepage": "https://github.com/majeranoL/cornerdesk#readme",
   "bugs": {
-    "url": "https://github.com/majeranoL/ai-connectors/issues"
+    "url": "https://github.com/majeranoL/cornerdesk/issues"
   },
   "build": {
     "appId": "io.github.majeranol.ai-connectors",
-    "productName": "ai-connectors",
+    "productName": "Cornerdesk",
     "extraMetadata": {
       "main": "dist/desktop/main.js"
     },
@@ -88,7 +88,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "ai-connectors"
+      "shortcutName": "Cornerdesk"
     }
   }
 }

@@ -250,7 +250,7 @@ describe("several offices waiting on you", () => {
     const p = await page({ projects: [project({ running: "d2", offices: offices({ running: "d2" }, { waiting: planWaits }) })], runs: [{ ...ready, id: "d2", status: "running" }, plan] });
     expect(words(p.$("offices").innerHTML)).toBe("Development is building Stop Social media needs you: approve the plan Show");
     expect(words(p.$("projects").innerHTML)).toBe("Shop C:/shop Development is building");
-    expect(p.document.title).toBe("(1) ai-connectors");
+    expect(p.document.title).toBe("(1) Cornerdesk");
     expect(p.$("planok").getAttribute("data-run")).toBe("s1");
     p.$("planok").click();
     await p.settle();
@@ -269,7 +269,7 @@ describe("several offices waiting on you", () => {
       Object.assign(projects[0]!, { waiting: keepWaits, offices: offices({ waiting: keepWaits }, { waiting: planWaits }) });
       await p.tick();
       expect(notes).toEqual(["Shop: Development needs you", "Shop: Social media needs you"]);
-      expect(p.document.title).toBe("(2) ai-connectors");
+      expect(p.document.title).toBe("(2) Cornerdesk");
     } finally {
       g.Notification = had;
     }

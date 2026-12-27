@@ -6,8 +6,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-const RELEASES = "https://api.github.com/repos/majeranoL/ai-connectors/releases/latest";
-export const RELEASES_PAGE = "https://github.com/majeranoL/ai-connectors/releases/latest";
+const RELEASES = "https://api.github.com/repos/majeranoL/cornerdesk/releases/latest";
+export const RELEASES_PAGE = "https://github.com/majeranoL/cornerdesk/releases/latest";
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Where the last look is kept, so a restart doesn't ask again. AI_CONNECTORS_UPDATE_FILE moves it, for tests. */

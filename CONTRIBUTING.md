@@ -1,12 +1,12 @@
-# Contributing to ai-connectors
+# Contributing to Cornerdesk
 
 Thanks for helping. Bug reports, recipes and fixes are all welcome.
 
 ## Before you start
 
 - For anything bigger than a small fix, open an issue first so we can agree on the approach.
-- Keep ai-connectors neutral between agents: a feature should work for Claude Code and Codex alike, and leave room for a third agent later.
-- ai-connectors must never read, store or forward anyone's login tokens.
+- Keep Cornerdesk neutral between agents: a feature should work for Claude Code and Codex alike, and leave room for a third agent later.
+- Cornerdesk must never read, store or forward anyone's login tokens.
 
 ## Working on the code
 
@@ -18,13 +18,13 @@ npm run typecheck
 
 Tests never call the real CLIs. Use the scripted `FakeAgent` in `test/helpers.ts` for runner tests, the samples in `test/fixtures` for adapter parsing, and the stand-in programs in `test/fixtures/bin` for end-to-end tests. If you change how a CLI's output is read, add or update a sample from that CLI's documentation.
 
-Windows is the main platform, so every push runs the tests on Windows as well as Linux. Paths, `.cmd` wrappers from npm and line endings are the usual Windows surprises; `src/adapters/resolve.ts` explains how ai-connectors starts the CLIs there.
+Windows is the main platform, so every push runs the tests on Windows as well as Linux. Paths, `.cmd` wrappers from npm and line endings are the usual Windows surprises; `src/adapters/resolve.ts` explains how Cornerdesk starts the CLIs there.
 
 To try the desktop app from a checkout, run `npm run app`. `npm run dist:app` builds an unsigned installer for your system in `release/`.
 
 ## Reporting a problem
 
-Open an issue with the "Something isn't working" form. The output of `ai-connectors doctor` (the Checks tab in the app) answers most first questions, and in the app, **Copy a problem report** under Settings copies your versions and the newest errors to paste in. Never paste login tokens or API keys; ai-connectors doesn't need them.
+Open an issue with the "Something isn't working" form. The output of `ai-connectors doctor` (the Checks tab in the app) answers most first questions, and in the app, **Copy a problem report** under Settings copies your versions and the newest errors to paste in. Never paste login tokens or API keys; Cornerdesk doesn't need them.
 
 ## Releasing (maintainers)
 

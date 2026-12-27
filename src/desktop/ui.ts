@@ -9,7 +9,7 @@ export const APP_PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ai-connectors</title>
+<title>Cornerdesk</title>
 <style>
 ${LOOK_CSS}
   * { box-sizing: border-box; }
@@ -511,7 +511,7 @@ ${LOOK_CSS}
 </head>
 <body>
 <aside>
-  <div class="top"><div class="brand"><span>ai</span>-<b>connectors</b></div><button id="fold" type="button" aria-expanded="true" aria-controls="projects"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button></div>
+  <div class="top"><div class="brand"><span>Corner</span><b>desk</b></div><button id="fold" type="button" aria-expanded="true" aria-controls="projects"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button></div>
   <div class="label">Projects</div>
   <ul id="projects"></ul>
   <div class="add">
@@ -551,7 +551,7 @@ ${LOOK_CSS}
     <p>A team of AI agents works in your code project and shares one memory, the brain. Four steps:</p>
     <ol>
       <li id="st-tools"><span class="num">1</span><div><b>Claude Code or Codex</b><div id="st-toolsmsg" class="help">Checking this computer...</div><div id="st-ais" class="ais"></div></div><button id="st-toolsbtn" type="button" hidden>How to install</button></li>
-      <li><span class="num">2</span><div><b>Pick your project folder</b><div class="help">Search by name or browse. Pick your own project, not ai-connectors itself.</div></div><button id="st-pick" class="primary" type="button">Choose a folder</button></li>
+      <li><span class="num">2</span><div><b>Pick your project folder</b><div class="help">Search by name or browse. Pick your own project, not Cornerdesk itself.</div></div><button id="st-pick" class="primary" type="button">Choose a folder</button></li>
       <li><span class="num">3</span><div><b>Set up your team</b><div class="help">Pick the AI, then hire a project manager. Change it any time on the Team page.</div></div></li>
       <li><span class="num">4</span><div><b>Say what to build</b><div class="help">Type it in the chat. It becomes a ticket, and you keep what changed or throw it away.</div></div></li>
     </ol>
@@ -563,7 +563,7 @@ ${LOOK_CSS}
       <button id="newversionlater" type="button">Later</button>
     </div>
     <div id="isapp" class="banner bad" hidden>
-      <div style="flex:1"><b>This folder is ai-connectors' own code.</b> Its package.json is named ai-connectors, so tasks here would change it. Add your own project's folder instead.</div>
+      <div style="flex:1"><b>This folder is Cornerdesk's own code.</b> Its package.json is named ai-connectors, so tasks here would change it. Add your own project's folder instead.</div>
       <button id="isapp-pick" type="button">Choose another folder</button>
       <button id="isapp-remove" type="button">Remove from the list</button>
     </div>
@@ -1147,7 +1147,7 @@ ${LOOK_CSS}
       });
     });
     seenWaits = keys;
-    document.title = (n ? "(" + n + ") " : "") + "ai-connectors";
+    document.title = (n ? "(" + n + ") " : "") + "Cornerdesk";
     var mine = proj();
     var count = mine && mine.tickets ? mine.tickets.waiting : 0;
     $("tkcount").hidden = !count; $("tkcount").textContent = count || "";
@@ -1250,7 +1250,7 @@ ${LOOK_CSS}
       var work = listed.filter(function (o) { return o.running; }).map(function (o) { return '<span class="tag">' + esc(officeDoes(p, o)) + "</span>"; }).join("");
       var broke = listed.filter(function (o) { return !o.running && o.error; }).map(function (o) { return '<span class="tag bad" title="' + esc(o.error) + '">' + esc(o.name) + " failed</span>"; }).join("");
       var tag = p.running && !listed.length ? '<span class="tag">Working on a task</span>' : !p.exists ? '<span class="tag bad">Folder is missing</span>' :
-        p.isApp ? '<span class="tag warn">ai-connectors\' own code</span>' : !p.setUp ? '<span class="tag warn">Not set up yet</span>' :
+        p.isApp ? '<span class="tag warn">Cornerdesk\'s own code</span>' : !p.setUp ? '<span class="tag warn">Not set up yet</span>' :
 "";
       // The open project says it in the chat and on its tabs; another one has only this number.
       var n = p.id === current ? 0 : asks.length + ((p.tickets && p.tickets.waiting) || 0);
@@ -1714,7 +1714,7 @@ ${LOOK_CSS}
     var noGit = r.tools.some(function (t) { return t.name === "git" && !t.ok; });
     $("st-tools").classList.toggle("done", r.ok && !noGit);
     $("st-toolsmsg").textContent = !r.ok ? "Not found yet: " + missing.join(" and ") + "." :
-      r.alone ? (r.alone === "claude" ? "Claude Code is here. ai-connectors will use only Claude." : "Codex is here. ai-connectors will use only Codex.") : "Both are on this computer.";
+      r.alone ? (r.alone === "claude" ? "Claude Code is here. Cornerdesk will use only Claude." : "Codex is here. Cornerdesk will use only Codex.") : "Both are on this computer.";
     if (signedOut(r)) { $("st-tools").classList.toggle("done", false); $("st-toolsmsg").textContent = "Connect one to start. You sign in on their own page."; }
     if (r.ok && noGit) $("st-toolsmsg").textContent += " Git isn't: without it you can't look changes over before they reach your files.";
     $("st-toolsbtn").hidden = !noGit;
@@ -5593,7 +5593,7 @@ ${LOOK_CSS}
   // A newer release: say so once, with a link to the releases page. Later hides it until the next version.
   api("GET", "/api/update").then(function (u) {
     if (!u.newer || localStorage.getItem("aic.skipVersion") === u.latest) return;
-    $("newversiontext").innerHTML = "<b>ai-connectors " + esc(u.latest) + " is out.</b> You have " + esc(u.current) + '. <a href="' + esc(u.url) + '" target="_blank" rel="noopener">Get it from the releases page</a>.';
+    $("newversiontext").innerHTML = "<b>Cornerdesk " + esc(u.latest) + " is out.</b> You have " + esc(u.current) + '. <a href="' + esc(u.url) + '" target="_blank" rel="noopener">Get it from the releases page</a>.';
     $("newversion").hidden = false;
     $("newversionlater").onclick = function () { keep("aic.skipVersion", u.latest); $("newversion").hidden = true; };
   }).catch(function () {});

@@ -87,9 +87,9 @@ export function commitPrompt(info: {
 }): string {
   const diff = info.diff.length > MAX_PROMPT_DIFF ? `${info.diff.slice(0, MAX_PROMPT_DIFF)}\n…(cut for length)` : info.diff;
   return [
-    "You handle git for a team that works on this project through ai-connectors.",
+    "You handle git for a team that works on this project through Cornerdesk.",
     info.about ? `What you do here, in the person's words: ${info.about}` : "",
-    "The person is keeping the changes below. Write the commit message for them. ai-connectors makes the commit itself, under the person's own git name, so don't run git.",
+    "The person is keeping the changes below. Write the commit message for them. Cornerdesk makes the commit itself, under the person's own git name, so don't run git.",
     "Rules: write it as the person would, in the style of the repository's recent commits. Say what changed and why. No lines that credit an AI or a tool (no Co-authored-by, Signed-off-by or \"Generated with\").",
     "",
     `Task: ${info.task}`,

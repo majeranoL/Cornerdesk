@@ -72,8 +72,8 @@ export function resolveCommand(command: string, opts: ResolveOptions = {}): Laun
       command: found,
       prefix: [],
       error:
-        `"${found}" is a Windows batch file that ai-connectors can't start safely. ` +
-        `Point ai-connectors at the real program instead, for example by setting AI_CONNECTORS_CLAUDE_BIN or AI_CONNECTORS_CODEX_BIN to its .exe or .js file.`,
+        `"${found}" is a Windows batch file that Cornerdesk can't start safely. ` +
+        `Point Cornerdesk at the real program instead, for example by setting AI_CONNECTORS_CLAUDE_BIN or AI_CONNECTORS_CODEX_BIN to its .exe or .js file.`,
     };
   }
   return { command: found, prefix: [] };
@@ -133,6 +133,6 @@ function missingNode(found: string): Launch {
   return {
     command: found,
     prefix: [],
-    error: `"${found}" needs Node.js to run, and node wasn't found on PATH. Install Node.js 20 or newer, or point ai-connectors at the program's .exe.`,
+    error: `"${found}" needs Node.js to run, and node wasn't found on PATH. Install Node.js 20 or newer, or point Cornerdesk at the program's .exe.`,
   };
 }

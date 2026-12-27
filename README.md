@@ -2,9 +2,11 @@
 
 **A team of AI agents that plan, build and review your code together, while you watch them work in a 3D office.**
 
-ai-connectors turns [Claude Code](https://code.claude.com/docs), [Codex](https://developers.openai.com/codex) and the API AIs you bring (DeepSeek, Kimi, Xiaomi MiMo, OpenRouter, Ollama) into one team. You give it a task; one member plans, another reviews the plan, a developer builds it on its own branch, a reviewer checks the code, and the builder fixes what the reviewer found. Every step writes a short shared record, the **baton**, so nobody starts cold, and everything the team learns goes into a shared **brain**: a folder of Markdown notes you can open in [Obsidian](https://obsidian.md).
+Cornerdesk turns [Claude Code](https://code.claude.com/docs), [Codex](https://developers.openai.com/codex) and the API AIs you bring (DeepSeek, Kimi, Xiaomi MiMo, OpenRouter, Ollama) into one team. You give it a task; one member plans, another reviews the plan, a developer builds it on its own branch, a reviewer checks the code, and the builder fixes what the reviewer found. Every step writes a short shared record, the **baton**, so nobody starts cold, and everything the team learns goes into a shared **brain**: a folder of Markdown notes you can open in [Obsidian](https://obsidian.md).
 
 Nothing lands in your project until you press **Keep the changes**, and nothing goes to GitHub until you tick or press **Push**.
+
+Cornerdesk was called ai-connectors. The `ai-connectors` command, `ai-connectors.yaml` and the `.ai-connectors` folders keep that name, so your projects, teams and keys open as before.
 
 ![The AI Office: the team at their desks with the brain in the middle](docs/office.png)
 
@@ -14,12 +16,12 @@ Nothing lands in your project until you press **Keep the changes**, and nothing 
 
 No terminal needed.
 
-1. **Install it.** Download `ai-connectors-Setup-<version>.exe` (Windows), the `.dmg` (macOS) or the `.AppImage` (Linux) from the [releases page](https://github.com/majeranoL/ai-connectors/releases). The installers aren't code-signed yet: on Windows, SmartScreen says it "protected your PC", so press **More info**, then **Run anyway**. If Edge says the file "isn't commonly downloaded", open its downloads list, press **…** next to the file, then **Keep** and **Keep anyway**. Each release lists SHA-256 checksums in `SHA256SUMS.txt`.
+1. **Install it.** Download `Cornerdesk-Setup-<version>.exe` (Windows), the `.dmg` (macOS) or the `.AppImage` (Linux) from the [releases page](https://github.com/majeranoL/cornerdesk/releases). The installers aren't code-signed yet: on Windows, SmartScreen says it "protected your PC", so press **More info**, then **Run anyway**. If Edge says the file "isn't commonly downloaded", open its downloads list, press **…** next to the file, then **Keep** and **Keep anyway**. Each release lists SHA-256 checksums in `SHA256SUMS.txt`.
 2. **Let it check your computer.** The first screen looks for Claude Code, Codex and Git, and shows the install and sign-in commands for anything missing, with a Copy button. You need Claude Code or Codex (or both) to make changes; DeepSeek, Kimi and MiMo run through Claude Code with your API key.
 3. **Add your project folder** and press **Set up**. A short guide asks which AI does the work, takes a provider's key right there (kept on this computer, encrypted), shows who the Software office needs (a project manager first, a developer and QA if you want them) with an **Add** button for each, and suggests a first task.
 4. **Ask for a change in the chat.** It becomes a ticket with a card in the chat; a big change shows its plan there first and waits for **Go ahead**. Watch the team in the office, then look over the diff on the card and press **Keep the changes** (or **Throw it away**). Tick **Push** beside it to send them to GitHub too.
 
-When a newer version is out, a note at the top of the app links to it (it asks GitHub's public releases page at most once a day, with nothing about you or your projects; set `AI_CONNECTORS_NO_UPDATE_CHECK=1` to turn it off). If something goes wrong, **Copy a problem report** under Settings copies your versions and the newest errors, ready to paste into an [issue](https://github.com/majeranoL/ai-connectors/issues).
+When a newer version is out, a note at the top of the app links to it (it asks GitHub's public releases page at most once a day, with nothing about you or your projects; set `AI_CONNECTORS_NO_UPDATE_CHECK=1` to turn it off). If something goes wrong, **Copy a problem report** under Settings copies your versions and the newest errors, ready to paste into an [issue](https://github.com/majeranoL/cornerdesk/issues).
 
 ## How it works
 
@@ -41,7 +43,7 @@ When a newer version is out, a note at the top of the app links to it (it asks G
 - **Its own branch.** The building agent works on an `ai-connectors/<run>` branch in a separate git worktree, never in your checkout, and a safety check looks for keys, password files and huge files before anything is kept.
 - **One set of instructions.** `AGENTS.md` is the source and `CLAUDE.md` imports it, so the agents stop drifting apart.
 
-Tools like Orca and Emdash run many agents side by side. Making different agents work on **one** task together is still done by hand: you copy the plan from one window to the other, paste review comments back and re-explain decisions every time. ai-connectors does that relay for you.
+Tools like Orca and Emdash run many agents side by side. Making different agents work on **one** task together is still done by hand: you copy the plan from one window to the other, paste review comments back and re-explain decisions every time. Cornerdesk does that relay for you.
 
 ## Requirements
 
@@ -49,9 +51,9 @@ Tools like Orca and Emdash run many agents side by side. Making different agents
 - git (optional, but needed for the separate worktree and for Keep and Push)
 - For the command line or a build from source: Node.js 20 or newer. The installers bring their own.
 
-Windows is the main platform, and every change is tested on Windows as well as Linux. Claude Code and Codex installed with npm work as they are: ai-connectors reads npm's `claude.cmd` and `codex.cmd` wrappers and runs the program behind them directly, so no shell ever sees your prompt. Native installs (`claude.exe`) work too. If yours lives somewhere unusual, set `AI_CONNECTORS_CLAUDE_BIN` or `AI_CONNECTORS_CODEX_BIN` to the program's path. Prompts go to the agents on standard input, so long ones fit Windows' command-line limit.
+Windows is the main platform, and every change is tested on Windows as well as Linux. Claude Code and Codex installed with npm work as they are: Cornerdesk reads npm's `claude.cmd` and `codex.cmd` wrappers and runs the program behind them directly, so no shell ever sees your prompt. Native installs (`claude.exe`) work too. If yours lives somewhere unusual, set `AI_CONNECTORS_CLAUDE_BIN` or `AI_CONNECTORS_CODEX_BIN` to the program's path. Prompts go to the agents on standard input, so long ones fit Windows' command-line limit.
 
-ai-connectors only starts the official CLIs on your machine. It never reads, stores or forwards your login tokens. Check each provider's current terms for how you may use your subscription or API key with automation.
+Cornerdesk only starts the official CLIs on your machine. It never reads, stores or forwards your login tokens. Check each provider's current terms for how you may use your subscription or API key with automation.
 
 ## From the command line
 
@@ -59,7 +61,7 @@ Everything in the app works from the command line too, and both use the same `ai
 
 ```sh
 # not on npm yet: install from source (once it's published, npm install -g ai-connectors)
-git clone https://github.com/majeranoL/ai-connectors.git && cd ai-connectors && npm install && npm run build && npm link
+git clone https://github.com/majeranoL/cornerdesk.git && cd cornerdesk && npm install && npm run build && npm link
 
 cd your-project
 ai-connectors init          # ai-connectors.yaml, AGENTS.md + CLAUDE.md, and the brain (five empty offices, no agents yet)
@@ -76,7 +78,7 @@ ai-connectors run "Add rate limiting to the login endpoint" --office
 
 ## One AI: chat
 
-Rather than pick an agent and a command, just talk to it. Claude and Codex answer as one assistant, called ai-connectors, with one conversation and one memory:
+Rather than pick an agent and a command, just talk to it. Claude and Codex answer as one assistant, called Cornerdesk, with one conversation and one memory:
 
 ```sh
 ai-connectors chat "How does the login endpoint check passwords?"
@@ -99,13 +101,13 @@ You can steer it: start a message with `@claude`, `@codex` or a team member's na
 
 Every answer carries a small tag with who wrote it and who checked it. Both agents see the recent conversation and the shared memory, so a switch from one to the other keeps the context. Conversations are saved in `.ai-connectors/chat/`, and a readable copy goes in the brain under `Conversations/`. `--new` starts a fresh conversation, and `--conversation <id>` goes back to an older one.
 
-The idea is close to a gateway like [OmniRoute](https://github.com/diegosouzapw/OmniRoute), which routes requests across providers and falls back on quota. The difference is the level it works at: ai-connectors routes whole tasks between the two coding agents, each signed in with its own CLI, and shares the repo, the conversation and the memory between them. It isn't an API proxy.
+The idea is close to a gateway like [OmniRoute](https://github.com/diegosouzapw/OmniRoute), which routes requests across providers and falls back on quota. The difference is the level it works at: Cornerdesk routes whole tasks between the two coding agents, each signed in with its own CLI, and shares the repo, the conversation and the memory between them. It isn't an API proxy.
 
 ## The desktop app
 
 Rather not use a terminal? The app does the same things from a window:
 
-- **Projects:** add a project folder from the sidebar, and set it up with one button. In the browser, **Add a project folder** opens a finder: search your folders by name (it looks under your home folder, Desktop and Documents included), or browse from Home, Desktop, Documents or a drive. Folders with a Git repository are marked, and you can still paste a full path. With no project yet, a Start here screen walks through the three steps: Claude Code and Codex found, a project folder picked, and a first message. Once a project is set up with no agents yet, a short guide above the chat asks which AI does the work (Claude Code and Codex, one of them, or DeepSeek, Kimi or Xiaomi MiMo), takes the key right there for a provider, sets up a suggested team in one press (a project manager, a developer and a reviewer, or the whole office on that provider), and then suggests a first task. Messages in the app name its buttons, not terminal commands. The project's folder is always shown under its name, the app warns if the folder is ai-connectors' own code, and Settings can remove a project from the list without touching its files.
+- **Projects:** add a project folder from the sidebar, and set it up with one button. In the browser, **Add a project folder** opens a finder: search your folders by name (it looks under your home folder, Desktop and Documents included), or browse from Home, Desktop, Documents or a drive. Folders with a Git repository are marked, and you can still paste a full path. With no project yet, a Start here screen walks through the three steps: Claude Code and Codex found, a project folder picked, and a first message. Once a project is set up with no agents yet, a short guide above the chat asks which AI does the work (Claude Code and Codex, one of them, or DeepSeek, Kimi or Xiaomi MiMo), takes the key right there for a provider, sets up a suggested team in one press (a project manager, a developer and a reviewer, or the whole office on that provider), and then suggests a first task. Messages in the app name its buttons, not terminal commands. The project's folder is always shown under its name, the app warns if the folder is Cornerdesk's own code, and Settings can remove a project from the list without touching its files.
 - **Ask, look, keep:** the main flow once a project is open. Ask for a change in the chat and it becomes a [ticket](#tickets-from-the-chat). A big change shows its plan first, with **Go ahead** and **Change the plan** (or just reply "yes", or say what to change). All of it happens on the ticket's card in the chat. The team works on its own branch. When it's done, the ticket lists the files it changed, shows the diff, and offers **Keep the changes**, which merges the branch into the branch your project is on, or **Throw them away**. If your own uncommitted work or a clash would get in the way, nothing is merged and the card says why. When the changes clash with what's on your branch now (say another office's work was kept first), the card says so before you press Keep and offers **Bring them up to date**: your branch is merged into the run's own branch, and where both changed the same lines, the member who built the changes sorts the conflicts out. Your checkout isn't touched, and if any conflict is left, nothing changes. Before anything is merged, a safety check looks at the changes: a file that looks like it holds a password or a key (`.env`, `*.pem`, a credentials file), a new line that looks like an API key or a private key, a file over 5 MB, or installed packages like `node_modules`. Any it finds are listed on the card, and keeping them takes a second yes; a ticket with any of them never ships on its own, it waits for your approval. The shared memory's own files (`AGENTS.md`, `CLAUDE.md`, anything under `.ai-connectors/`, and your Obsidian vault if it sits inside the project) don't count as your work, so committing the memory never blocks Keep; they stay as the run left them, for you to commit when you like. Keeping makes a commit under your own git name, with no AI attribution lines; if an agent or member has **Handles git** ticked, it writes the commit message from the diff, in the style of your recent commits. Beside Keep are two boxes, **Push** and **Deploy**, and both start unticked every time: Keep alone only merges on your computer. **Push to GitHub** above the chat pushes later: it shows the remote, the branch and every commit that would go, and pushes only when you press Push. It never forces: if GitHub has commits you don't, it says to pull first. Every plan, approval, keep, throw-away and push is written to `Decisions.md` in the shared memory, beside the agents' own decisions and lessons. The Memory page shows the memory's folder with **Use my Obsidian vault** (the same folder finder) and **Open in Obsidian**. 
 
 While a ticket works, its card in the chat, the Tickets page and the desk in the office show one live line, like "Editing login.tsx", "Running the tests" or "QA: reading the changes". Press it for the last 10 steps with their times. It is read from what Claude Code and Codex print anyway, so it uses no tokens. It shows file names and the kind of command, never the command itself, its output or what is in a file, and it is kept only in memory while the ticket works. An AI that prints nothing until it is done shows only that it is working.
@@ -328,11 +330,11 @@ A skill is ticked only if it's on your computer. The preset also reads the descr
 
 ### Skills and what each one does
 
-Every member (or, without a team, Claude and Codex) can have its own skills and a line, in your words, on what it does and may do. A skill is a folder with a `SKILL.md` file, the same format Claude Code and Codex use. ai-connectors looks in the project's `.claude/skills`, `.codex/skills` and `.agents/skills`, then in the same folders under your home folder (`~/.claude/skills` and so on), then in the Claude Code plugins you installed (like superpowers) and the skills and plugins synced from your Claude account; a name found in the project wins. A skill too long for the prompt goes in with its first part, and the agent is told to read the whole file first when the work fits it; the Team page marks such a skill **too long**. `ai-connectors skills` lists what it found.
+Every member (or, without a team, Claude and Codex) can have its own skills and a line, in your words, on what it does and may do. A skill is a folder with a `SKILL.md` file, the same format Claude Code and Codex use. Cornerdesk looks in the project's `.claude/skills`, `.codex/skills` and `.agents/skills`, then in the same folders under your home folder (`~/.claude/skills` and so on), then in the Claude Code plugins you installed (like superpowers) and the skills and plugins synced from your Claude account; a name found in the project wins. A skill too long for the prompt goes in with its first part, and the agent is told to read the whole file first when the work fits it; the Team page marks such a skill **too long**. `ai-connectors skills` lists what it found.
 
 Before each step, a member gets the instructions of the skills you picked for it (up to 6,000 characters each and 16,000 in all; the rest stays in the file, and the prompt says where) and your line on what it does, with a note to stay within it. Skills work the same on either CLI, because they go into the prompt rather than relying on each CLI's own skill loader. The other members don't see them. `Team.md` in the brain lists everyone with their model, roles, skills and what they do, and the office shows the skills and that line on each desk.
 
-Tick **Writes the commit message** for one of them (or set `git: true` in the recipe) and it writes the commit message when you keep a run's changes. ai-connectors makes the commit itself, under your own git name, and takes out any line that credits an AI. Pushing is never part of a run: it waits for you to press Push in the app or answer yes to `ai-connectors push`.
+Tick **Writes the commit message** for one of them (or set `git: true` in the recipe) and it writes the commit message when you keep a run's changes. Cornerdesk makes the commit itself, under your own git name, and takes out any line that credits an AI. Pushing is never part of a run: it waits for you to press Push in the app or answer yes to `ai-connectors push`.
 
 ```yaml
 team:
@@ -351,9 +353,9 @@ Each member is its own session, so a team of five uses your plan limits like fiv
 
 Each side can work as a small team instead of one agent. There are two separate switches, and it's worth knowing which is which.
 
-### `helpers: 0`, `1` or `2`: extra sessions that ai-connectors runs
+### `helpers: 0`, `1` or `2`: extra sessions that Cornerdesk runs
 
-Each helper is another `claude -p` or `codex exec` session, started by ai-connectors at the same time as that side's lead, with its own desk in the office.
+Each helper is another `claude -p` or `codex exec` session, started by Cornerdesk at the same time as that side's lead, with its own desk in the office.
 
 - **Reviews.** The lead and its helpers review the same work at once, read-only. Each is asked to look hardest at one thing: the lead at correctness, helper 2 at tests and edge cases, helper 3 at safety and error handling (for a plan: whether it solves the task, missing steps, then risk). Their findings are merged, duplicates dropped, and the baton gets one review.
 - **Split builds.** When the builder has helpers, the plan author is asked to split the plan into `parts` that touch different files, or to say it can't be split safely. The lead builds part 1 in the run's worktree while each helper builds its part in its own worktree (`.ai-connectors/worktrees/<run>--part-<n>`). Each helper's changes come back as a patch (kept in `.ai-connectors/runs/<run>/parts/`) and are applied to the run's worktree. A patch that won't apply cleanly, or a part a helper couldn't finish, is left to the lead, which joins everything, runs the tests and writes the one baton entry the reviewer reads. Fixes after review are done by the lead alone.
@@ -365,7 +367,7 @@ Each helper is another `claude -p` or `codex exec` session, started by ai-connec
 Both CLIs can start subagents inside a single step on their own. `null` leaves that to the CLI's defaults.
 
 - **Claude Code** runs subagents through its `Agent` tool (called `Task` before 2.1.63). `true` allows that tool in every step, including read-only ones; `false` blocks it with `--disallowedTools Agent`. When Claude uses it, the step's summary says how many subagents it started.
-- **Codex** has subagents on by default. `false` turns them off with `-c agents.enabled=false`; there is nothing to turn on. ai-connectors can't count Codex's subagents.
+- **Codex** has subagents on by default. `false` turns them off with `-c agents.enabled=false`; there is nothing to turn on. Cornerdesk can't count Codex's subagents.
 
 ### What's real and what's limited
 
@@ -425,7 +427,7 @@ Put how you like things done in `Memory/` ("use pnpm", "never touch the billing 
 
 ### One memory, in every session
 
-Claude Code reads `CLAUDE.md` and Codex reads `AGENTS.md` whenever they start, including when you open them yourself without ai-connectors. So ai-connectors keeps a copy of `Memory/` in `AGENTS.md`, between `<!-- ai-connectors:memory start -->` and `<!-- ai-connectors:memory end -->`, and `CLAUDE.md` imports `AGENTS.md`. If your `CLAUDE.md` doesn't import it, the copy goes in `CLAUDE.md` too. Everything outside the markers is yours and stays as it is.
+Claude Code reads `CLAUDE.md` and Codex reads `AGENTS.md` whenever they start, including when you open them yourself without Cornerdesk. So Cornerdesk keeps a copy of `Memory/` in `AGENTS.md`, between `<!-- ai-connectors:memory start -->` and `<!-- ai-connectors:memory end -->`, and `CLAUDE.md` imports `AGENTS.md`. If your `CLAUDE.md` doesn't import it, the copy goes in `CLAUDE.md` too. Everything outside the markers is yours and stays as it is.
 
 The copy is refreshed by `init`, at the end of every run, by `memory add`, and by `memory sync`. Turn it off with `brain.agentFiles: false`.
 
@@ -456,7 +458,7 @@ Lessons are cleaned to one line each, duplicates are skipped, and a step can sav
 ### Search, history and undo
 
 - **Search.** `ai-connectors memory search "auth tests"` finds lines across `Memory/`, `Decisions.md`, the runs' steps and the conversations, memory first. Every word has to be in the line; quote a phrase to keep it together.
-- **Who changed what.** Every change to `Memory/` is kept in the brain's `.history/memory.jsonl` (the last 200): who made it, when, and what it was. An edit you make in Obsidian is noticed the next time ai-connectors writes, and listed as an edit outside ai-connectors. `ai-connectors memory history` lists them.
+- **Who changed what.** Every change to `Memory/` is kept in the brain's `.history/memory.jsonl` (the last 200): who made it, when, and what it was. An edit you make in Obsidian is noticed the next time Cornerdesk writes, and listed as an edit outside Cornerdesk. `ai-connectors memory history` lists them.
 - **Undo.** `ai-connectors memory undo 12` takes change 12 back. If the note has changed since, only that change's lines come out (or go back in), so later edits stay. An undo is a change too, so it can be undone.
 - **Notes that may disagree.** When one line says to use something and another says not to ("Use pnpm, not npm" and "Run npm test before you push"), `memory show`, the app and every step's prompt list the pair, and the agents are asked to say so rather than quietly pick one. It's a simple check on wording, so it can miss a real clash or flag a harmless one.
 
@@ -466,7 +468,7 @@ Not every change needs a plan. `ai-connectors ask "Fix the typo on the signup pa
 
 ## Using only Claude
 
-You don't need both subscriptions. With only a Claude plan, ai-connectors runs every step, review and chat message with Claude, and Codex doesn't have to be installed:
+You don't need both subscriptions. With only a Claude plan, Cornerdesk runs every step, review and chat message with Claude, and Codex doesn't have to be installed:
 
 ```sh
 ai-connectors agents only claude    # or: Settings > Which AI does the work > Only Claude
@@ -510,7 +512,7 @@ usage:
   fallback: [ds-pro, ds-flash]   # who takes over near a limit, in order
 ```
 
-- **Two ways to run.** A provider with an Anthropic-style address (DeepSeek, Kimi, MiMo, OpenRouter, Ollama) runs through Claude Code, so its models read files, edit, run your tests and use subagents like Claude does. `type: custom-api` uses the provider's plain OpenAI-style API instead: it plans, reviews and answers, but can't edit files, so ai-connectors puts the build's changes in its prompt. A provider with only an OpenAI-style API is always text-only, and the recipe check won't give it build or code jobs.
+- **Two ways to run.** A provider with an Anthropic-style address (DeepSeek, Kimi, MiMo, OpenRouter, Ollama) runs through Claude Code, so its models read files, edit, run your tests and use subagents like Claude does. `type: custom-api` uses the provider's plain OpenAI-style API instead: it plans, reviews and answers, but can't edit files, so Cornerdesk puts the build's changes in its prompt. A provider with only an OpenAI-style API is always text-only, and the recipe check won't give it build or code jobs.
 - **Keys.** Save one in the app (above), or set the provider's environment variable, like `DEEPSEEK_API_KEY`, `MOONSHOT_API_KEY`, `MIMO_API_KEY` or `OPENROUTER_API_KEY`. Nothing writes a key to `ai-connectors.yaml`, the brain or the logs, and addresses must be `https://` unless they're on this computer (Ollama).
 - **Any other service.** Add it under `providers` with `baseUrl` (and `anthropicUrl` if it has one), `apiKeyEnv`, and `json: schema`, `object` or `prompt` for how it returns JSON. Once it's in `ai-connectors.yaml`, it gets its own key box in the app too.
 - **Cost.** Plan limits are Claude's and Codex's own. For a provider, set `price` and `budgetUsd`, and the usage tracker counts cost from the tokens each step used. Cost is the only usage these members show, since a paid key has no plan limit; `status` and the office list it per member by name.
@@ -521,7 +523,7 @@ usage:
 
 ## Tests, QA and deploy
 
-After every build and every fix, ai-connectors runs your tests itself on the run's own branch, before anyone reviews the work. It doesn't ask an agent to do it, so it uses no tokens.
+After every build and every fix, Cornerdesk runs your tests itself on the run's own branch, before anyone reviews the work. It doesn't ask an agent to do it, so it uses no tokens.
 
 - **The test command:** the one you set in Settings (or `ai-connectors qa test "npm test"`), or the one it finds: your `package.json` test script (with npm, pnpm, yarn or bun), pytest, `cargo test`, `go test ./...` or `make test`. When the top folder has none, it runs every folder's own, like `backend` and `frontend` with a package.json each.
 - **When the tests fail:** the failure and the last lines of the output go straight back to the builder as a blocking finding, so no review is spent on broken code. The builder is told to fix the code, not loosen the tests. After as many tries as the step's review rounds, the run stops and says how to give it one more.
@@ -775,15 +777,15 @@ Each member gets one skill for its job, when it's installed. Short replies are b
 
 ## Usage tracker
 
-ai-connectors shows how much of each agent's usage is gone, as a percentage, so you can see a limit coming instead of finding out when a step fails.
+Cornerdesk shows how much of each agent's usage is gone, as a percentage, so you can see a limit coming instead of finding out when a step fails.
 
 Where the number comes from, in this order:
 
-1. **Your plan's real limits, from the agent's own CLI.** Claude Code reports them in `rate_limit_event` messages for claude.ai subscriptions (the 5-hour and weekly windows). Codex writes them to its session log (`~/.codex/sessions/…/rollout-*.jsonl`, or under `$CODEX_HOME`) for ChatGPT plans; ai-connectors reads only the rate-limit numbers from the log of the session it just ran. The office and the app show the 5-hour limit first, with the others after it, and the highest live window when there is no 5-hour number. Warnings and swaps, and `ai-connectors usage`, go by the highest live window.
+1. **Your plan's real limits, from the agent's own CLI.** Claude Code reports them in `rate_limit_event` messages for claude.ai subscriptions (the 5-hour and weekly windows). Codex writes them to its session log (`~/.codex/sessions/…/rollout-*.jsonl`, or under `$CODEX_HOME`) for ChatGPT plans; Cornerdesk reads only the rate-limit numbers from the log of the session it just ran. The office and the app show the 5-hour limit first, with the others after it, and the highest live window when there is no 5-hour number. Warnings and swaps, and `ai-connectors usage`, go by the highest live window.
 2. **A budget you set.** If a CLI reports no plan limits (for example when it runs on an API key), set `budgetTokens` or `budgetUsd` for that agent and the percentage is measured against your budget for the run. It is labelled as your budget, not your plan.
 3. **Nothing.** With neither, it shows tokens used and no percentage, rather than a made-up one.
 
-**Plan or paid key.** ai-connectors is built to run on the subscriptions you already have, so usage is shown as a share of your plan, not as money. Cost is shown only for members on a paid API key:
+**Plan or paid key.** Cornerdesk is built to run on the subscriptions you already have, so usage is shown as a share of your plan, not as money. Cost is shown only for members on a paid API key:
 
 - **Claude and Codex on your own sign-in** count as a plan. The dollar figure Claude Code prints is an estimate at API prices, which a Pro or Max plan doesn't pay, so it isn't shown for them. If Claude Code's start-up message says it runs on an API key (`apiKeySource` is `ANTHROPIC_API_KEY`, `apiKeyHelper` or a Console login's key), or Codex's rate limits say `plan_type: api`, that agent is shown by cost instead. When Codex names the plan (`plus`, `pro` and so on), the office shows it, like "ChatGPT Plus".
 - **Members on a provider** (DeepSeek, Kimi, MiMo, OpenRouter and the like) pay per token, so they show what the run cost them, from the `price` you set. A provider on this computer, like Ollama, costs nothing.

@@ -49,7 +49,7 @@ export function costFromPrice(price: TokenPrice | undefined, input: number, outp
 }
 
 const SYSTEM =
-  "You are one member of a team of AI agents that works on a software project through ai-connectors. " +
+  "You are one member of a team of AI agents that works on a software project through Cornerdesk. " +
   "You can't open files or run commands: work only from what the message gives you, and say what you couldn't check. " +
   "Answer with one JSON object and nothing else.";
 

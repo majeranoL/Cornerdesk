@@ -5,6 +5,7 @@
 The whole office from the app, on any AI you bring.
 
 ### Simpler and steadier
+- **The app is called Cornerdesk now**, in its window, its installer and the README. The `ai-connectors` command, `ai-connectors.yaml` and the `.ai-connectors` folders keep their name, so your projects, teams, keys and tickets open as before.
 - **The Office is calmer.** An office with nobody in it shows only its name, on its own floor; point at it to add a worker. Adding, designing, replay and turning are in one **Office menu**.
 - **One orange button at a time**: the next step. **Send** turns orange once you've typed something, and waits while a card needs you.
 - **A ticket's window is bigger.** Before and after stand side by side at twice the width, and **Keep** stays in sight while you scroll.

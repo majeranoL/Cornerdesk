@@ -421,7 +421,7 @@ export async function runCommand(cwd: string, task: string, opts: RunCommandOpti
   applyAgentFlags(recipe, opts);
   for (const d of deskList(recipe)) {
     if (d.model && !isKnownModel(d.agent, d.model)) {
-      print(`Note: ${d.label}'s model "${d.model}" isn't one ai-connectors knows; ${toolName(d.agent)} will say if it can't use it.`);
+      print(`Note: ${d.label}'s model "${d.model}" isn't one Cornerdesk knows; ${toolName(d.agent)} will say if it can't use it.`);
     }
   }
   if (!ownBranchOffice(recipe, opts.office) && (!(await gitRoot(repoDir)) || !(await hasCommits(repoDir)))) {
@@ -593,7 +593,7 @@ export async function doctorCommand(
   }
   for (const d of deskList(recipe)) {
     if (d.model && !isKnownModel(d.agent, d.model)) {
-      print(`note ${d.label}'s model "${d.model}" isn't one ai-connectors knows; ${toolName(d.agent)} will say on the first step if it can't use it.`);
+      print(`note ${d.label}'s model "${d.model}" isn't one Cornerdesk knows; ${toolName(d.agent)} will say on the first step if it can't use it.`);
     }
   }
   const checks = adapters ?? makeAdapters(recipe);
@@ -672,14 +672,14 @@ async function liveCheck(name: AgentName, adapter: AgentAdapter, print: Print): 
   try {
     const ask = (prompt: string, sessionId?: string) =>
       adapter.run({ prompt, cwd: dir, access: "read", schema: LIVE_SCHEMA, sessionId });
-    const first = await ask('This is a connection check from ai-connectors. Don\'t read or change any files. Answer with the word "ready".');
+    const first = await ask('This is a connection check from Cornerdesk. Don\'t read or change any files. Answer with the word "ready".');
     if (first.kind !== "ok") {
       print(`FAIL ${name} live: ${first.kind === "limit" ? "it's at its usage limit" : first.message}`);
       return false;
     }
     const word = (first.output as { word?: unknown } | null)?.word;
     if (typeof word !== "string") {
-      print(`FAIL ${name} live: ${label} answered, but not in the shape ai-connectors asked for.`);
+      print(`FAIL ${name} live: ${label} answered, but not in the shape Cornerdesk asked for.`);
       return false;
     }
     if (!first.sessionId) {

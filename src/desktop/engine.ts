@@ -97,7 +97,7 @@ function tokensOf(run: RunState): number {
 /** A plain commit subject from a task, for when no agent writes the message. */
 function commitSubject(task: string): string {
   const line = firstLineOf(task).replace(/\.$/, "");
-  return line.length > 72 ? `${line.slice(0, 71).trimEnd()}…` : line || "Changes from ai-connectors";
+  return line.length > 72 ? `${line.slice(0, 71).trimEnd()}…` : line || "Changes from Cornerdesk";
 }
 
 function firstLineOf(text: string): string {
@@ -590,7 +590,7 @@ export function catchUpPrompt(task: string, target: string, conflicts: string[],
     `The merge of ${target} into your branch is open in this folder. These files have conflict markers (<<<<<<<, =======, >>>>>>>):`,
     ...conflicts.map((f) => `- ${f}`),
     "Sort out every conflict: keep what both sides meant, so the person's newer work and your task's changes both stay. Remove every marker.",
-    "Change only what the conflicts need. Don't commit or run git merge, git rebase or git reset: ai-connectors finishes the merge.",
+    "Change only what the conflicts need. Don't commit or run git merge, git rebase or git reset: Cornerdesk finishes the merge.",
     "Report what you did in the summary, and list the files you changed.",
   ].join("\n");
 }
@@ -1767,7 +1767,7 @@ export class AppEngine {
     if (alone) {
       const other = alone === "claude" ? codex : claude;
       other.required = false;
-      other.optional = `Optional. Without it, ai-connectors uses only ${alone === "claude" ? "Claude" : "Codex"}: it plans, builds and checks its own work.`;
+      other.optional = `Optional. Without it, Cornerdesk uses only ${alone === "claude" ? "Claude" : "Codex"}: it plans, builds and checks its own work.`;
     }
     this.signedOut = new Set(tools.filter((t) => t.signIn?.state === "out" || t.signIn?.state === "ended").map((t) => t.name));
     this.toolsSeen = new Set(tools.filter((t) => t.ok).map((t) => t.name));

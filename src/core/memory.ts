@@ -21,7 +21,7 @@ export interface MemoryChange {
 }
 
 /** Who made changes we only noticed afterwards, like an edit in Obsidian. */
-export const OUTSIDE = "an edit outside ai-connectors";
+export const OUTSIDE = "an edit outside Cornerdesk";
 
 /** Lines of a note, without the trailing empty line a final newline leaves. */
 function lines(text: string | null): string[] {

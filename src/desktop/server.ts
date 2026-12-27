@@ -106,10 +106,10 @@ export async function startApp(opts: AppServerOptions): Promise<AppServer> {
       const method = req.method ?? "GET";
 
       if (url.pathname === "/" && url.searchParams.has("key")) {
-        if (!sameKey(url.searchParams.get("key") ?? undefined, key)) return send(403, "<p>That link has an old key. Open ai-connectors again.</p>");
+        if (!sameKey(url.searchParams.get("key") ?? undefined, key)) return send(403, "<p>That link has an old key. Open Cornerdesk again.</p>");
         return send(303, "", { location: "/", "set-cookie": `${COOKIE}=${key}; HttpOnly; SameSite=Strict; Path=/` });
       }
-      if (!sameKey(cookieKey(req), key)) return send(401, "<p>Open ai-connectors from the app, or from the link <code>ai-connectors app</code> printed.</p>");
+      if (!sameKey(cookieKey(req), key)) return send(401, "<p>Open Cornerdesk from the app, or from the link <code>ai-connectors app</code> printed.</p>");
       if (method !== "GET" && req.headers.origin !== origin) return send(403, { error: "wrong origin" });
 
       if (method === "GET" && url.pathname === "/") return send(200, withKept(withLook(APP_PAGE, engine.look()), engine.kept()));

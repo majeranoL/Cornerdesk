@@ -1,12 +1,12 @@
 name: An idea or a recipe
-description: Something ai-connectors could do, or a recipe that worked well for you.
+description: Something Cornerdesk could do, or a recipe that worked well for you.
 labels: [idea]
 body:
   - type: textarea
     id: problem
     attributes:
       label: What you're trying to do
-      description: The task or the moment where ai-connectors gets in the way, or could help more.
+      description: The task or the moment where Cornerdesk gets in the way, or could help more.
     validations:
       required: true
   - type: textarea

@@ -77,7 +77,7 @@ describe("office", () => {
     expect(office.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
 
     const page = await (await fetch(office.url)).text();
-    expect(page).toContain("<title>ai-connectors · AI Office</title>");
+    expect(page).toContain("<title>Cornerdesk · AI Office</title>");
 
     const runs = (await (await fetch(`${office.url}/api/runs`)).json()) as Array<{ id: string; status: string }>;
     expect(runs).toEqual([expect.objectContaining({ id: state.id, status: "done" })]);

@@ -91,7 +91,7 @@ export async function listFolder(path: string): Promise<FolderListing> {
   try {
     names = (await readdir(dir, { withFileTypes: true })).filter((e) => e.isDirectory() && !skipped(e.name)).map((e) => e.name);
   } catch {
-    throw new FolderError(`ai-connectors can't open ${dir}.`);
+    throw new FolderError(`Cornerdesk can't open ${dir}.`);
   }
   const folders = names.map((name) => ({ name, path: join(dir, name), git: isGit(join(dir, name)) }));
   folders.sort((a, b) => Number(b.git) - Number(a.git) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
