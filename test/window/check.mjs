@@ -142,11 +142,17 @@ function sampleProject(home) {
   return { dir, git };
 }
 
+/** Sends what the page sends, for what a script can't press. Answers with the reply. */
+const ask = (app, method, path, body) => app.js(`fetch("/api/projects${path}", { method: "${method}", headers: { "content-type": "application/json" }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => { if (!r.ok) throw new Error("${method} ${path} answered " + r.status); return r.json(); })`);
+
 /** The folder window is Windows' own, so the project goes in the way the page sends it once a folder was picked. */
 async function addProject(app, dir) {
-  await app.js(`fetch("/api/projects", { method: "POST", headers: { "content-type": "application/json" }, body: ${JSON.stringify(JSON.stringify({ path: dir }))} }).then((r) => { if (!r.ok) throw new Error("adding the project answered " + r.status); location.reload(); })`);
+  const { id } = await ask(app, "POST", "", { path: dir });
+  // The reload comes after this answer, so the answer isn't lost with the page.
+  await app.js("setTimeout(() => location.reload(), 50) && 0");
   await app.see("#pname", "Shop Site");
   await app.click("#dosetup");
+  return id;
 }
 
 const KEY_ROW = '#keyrows form[data-provider="deepseek"]';
@@ -161,6 +167,11 @@ async function keyRow(app) {
 async function saveKey(app) {
   await keyRow(app);
   await app.type(`${KEY_ROW} input[type=password]`, KEY);
+  // The page draws itself again when its settings come in, and what you typed meanwhile must stay.
+  await app.js(`document.querySelector('${KEY_ROW}').dataset.old = "1"`);
+  await tab(app, "settings");
+  await until("the page to be drawn again", () => app.js(`!document.querySelector('${KEY_ROW}').dataset.old`));
+  assert.equal(await app.js(`document.querySelector('${KEY_ROW} input[type=password]').value`), KEY, "the key typed before the page was drawn again");
   await app.click(`${KEY_ROW} button[type=submit]`);
   await app.see(KEY_ROW, "Saved on this computer");
 }
@@ -245,8 +256,9 @@ async function checkInstaller(older, newer) {
   let it = install(older);
   assert.match(it.DisplayName, /^ai-connectors/);
   let app = await open(it.program, [], home, false);
-  await addProject(app, sampleProject(home).dir);
-  await saveKey(app);
+  const id = await addProject(app, sampleProject(home).dir);
+  await ask(app, "PUT", `/${id}/keys/deepseek`, { key: KEY });
+  await keyOpens(app, home);
   await app.close();
 
   it = install(newer);

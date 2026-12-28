@@ -5347,7 +5347,11 @@ ${LOOK_CSS}
     var keys = (settings && settings.keys) || [];
     // Providers this project uses come first.
     keys = keys.slice().sort(function (a, b) { return (b.usedBy.length ? 1 : 0) - (a.usedBy.length ? 1 : 0); });
+    // A key you are typing stays when the page is drawn again, like when the settings come in a moment later.
+    var typed = {}, at = document.activeElement;
+    $("keyrows").querySelectorAll("form[data-provider]").forEach(function (f) { var b = f.querySelector("input"); typed[f.getAttribute("data-provider")] = { text: b.value, here: b === at }; });
     $("keyrows").innerHTML = keys.map(keyRow).join("");
+    $("keyrows").querySelectorAll("form[data-provider]").forEach(function (f) { var t = typed[f.getAttribute("data-provider")], b = f.querySelector("input"); if (!t) return; b.value = t.text; if (t.here) b.focus(); });
     // Came here from "Add the key" on the Team page: put the cursor in that box.
     if (focusKey) {
       unfold("keyrows");
