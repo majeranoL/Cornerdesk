@@ -62,7 +62,7 @@ async function open(program, args, home, ownHome) {
   let ended = null;
   child.on("error", (err) => (ended = err.message));
   child.on("exit", (code, signal) => (ended = `exit code ${code ?? signal}`));
-  running = { child };
+  running = { child, home };
 
   const page = await until("the app's window", async () => {
     if (ended) return { ended };
@@ -101,13 +101,14 @@ async function open(program, args, home, ownHome) {
   };
   const q = JSON.stringify;
   const app = {
-    child, js, errors,
+    child, home, js, errors,
     /** Waits until something a person can see matches, and says what text it holds. */
     see: (css, words = "", ms) => until(`${css} to show "${words}"`, () => js(`(() => { const e = [...document.querySelectorAll(${q(css)})].find((e) => e.checkVisibility() && e.innerText.includes(${q(words)})); return e ? e.innerText || " " : ""; })()`), ms),
     click: (css, words = "", ms) => until(`${css} "${words}" to be ready to press`, () => js(`(() => { const e = [...document.querySelectorAll(${q(css)})].find((e) => e.checkVisibility() && !e.disabled && e.innerText.includes(${q(words)})); if (e) e.click(); return !!e; })()`), ms),
     async type(css, text) {
       await until(`${css} to type in`, () => js(`(() => { const e = document.querySelector(${q(css)}); if (!e || !e.checkVisibility()) return false; e.focus(); e.select(); return document.activeElement === e; })()`));
       await send("Input.insertText", { text });
+      await until(`the text to be in ${css}`, () => js(`document.querySelector(${q(css)}).value === ${q(text)}`), 5_000);
     },
     async picture(name) {
       await pause(600); // let it settle
@@ -276,6 +277,11 @@ try {
   console.error(err);
   process.exitCode = 1;
   if (running?.errors?.length) console.error("Errors in the window:", running.errors);
+  const page = await running?.js?.("document.body.innerText").catch(() => "");
+  if (page) console.error(`What the window says:\n${page}`);
+  const problems = running?.home && join(running.home, ".ai-connectors", "logs", "app.log");
+  if (problems && existsSync(problems)) console.error(`The app's problem log:\n${readFileSync(problems, "utf8")}`);
+  if (existsSync(join(out, "output.log"))) console.error(`What the app printed:\n${readFileSync(join(out, "output.log"), "utf8").slice(-4000)}`);
   await running?.picture?.(`${what}-failed`).catch(() => undefined);
   // The whole screen too: a box from Windows or the app itself isn't in the window's own picture.
   if (win) try {
