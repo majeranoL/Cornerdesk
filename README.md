@@ -1,4 +1,4 @@
-# ai-connectors
+# Cornerdesk
 
 **A team of AI agents that plan, build and review your code together, while you watch them work in a 3D office.**
 
