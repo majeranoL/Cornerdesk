@@ -5,3 +5,4 @@ coverage/
 *.log
 release/
 *.tgz
+window-check/

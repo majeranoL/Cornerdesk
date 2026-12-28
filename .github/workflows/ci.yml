@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  # Tests don't open a window, so skip the Electron download.
+  # The tests don't open a window, so skip the Electron download. The window job below does.
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
 jobs:
   test:
@@ -37,3 +37,50 @@ jobs:
           npm install -g ./ai-connectors-*.tgz
           ai-connectors --version
           ai-connectors --help > /dev/null
+
+  # The real app on real Windows: its window, its installer, and an update over an older version (test/window/check.mjs).
+  # It runs beside the tests above and ends before the Windows ones do, so a change doesn't wait longer for it.
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: ""
+      # The last version before the app was renamed: what it saved must open in the new one.
+      OLDER: f966422704eccf7243cbdf67d70572c02db55132
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Open the app and use it
+        run: node test/window/check.mjs app
+      - name: Build the installer
+        run: npm run dist:app
+      - id: older
+        uses: actions/cache@v4
+        with:
+          path: older-installer
+          key: older-installer-${{ env.OLDER }}
+      - name: Build the older version's installer
+        if: steps.older.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          git worktree add ../older "$OLDER"
+          (cd ../older && npm ci && npm run dist:app)
+          mkdir older-installer
+          cp ../older/release/*.exe older-installer/older.exe
+      - name: Install, update, use and uninstall it
+        shell: bash
+        run: node test/window/check.mjs installer older-installer/older.exe release/Cornerdesk-Setup-*.exe
+      # Pictures of every page, and the logs. The only key in them is a made-up one.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-check
+          path: window-check
+          retention-days: 7

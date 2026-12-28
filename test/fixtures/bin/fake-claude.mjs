@@ -33,9 +33,13 @@ if (writes) writeFileSync("from-claude.txt", "hello\n");
 const isCheck = "word" in (schema.properties ?? {});
 // PM mode: the PM sizes a ticket, then calls each subagent it was given, and they report back.
 const isSizing = "size" in (schema.properties ?? {});
+// One session that sizes, plans and builds: its answer has both a size and an outcome.
+const isOneSession = isSizing && "outcome" in (schema.properties ?? {});
 const isPmWork = "outcome" in (schema.properties ?? {});
 const crew = args.includes("--agents") ? Object.keys(JSON.parse(args[args.indexOf("--agents") + 1])) : [];
-const output = isSizing
+const output = isOneSession
+  ? { outcome: "done", size: "small", why: "One file.", touches: [], plan: "1. Write from-claude.txt", questions: [], estimateTokens: 20000, summary: "Wrote one file.", filesChanged: ["from-claude.txt"], decisions: [], lessons: [] }
+  : isSizing
   ? { size: "normal", why: "A small change with a check.", questions: [], plan: "1. Write from-claude.txt", files: ["from-claude.txt"], findings: [], estimateTokens: 200000, touches: [], needs: [], summary: "Write one file." }
   : isPmWork
   ? { outcome: "done", summary: "The team built and checked it.", filesChanged: ["from-claude.txt"], qa: { called: crew.some((c) => c.startsWith("qa-")), passed: true, findings: [] }, question: null, decisions: [], lessons: [] }
