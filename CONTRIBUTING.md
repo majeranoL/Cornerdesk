@@ -20,7 +20,7 @@ Tests never call the real CLIs. Use the scripted `FakeAgent` in `test/helpers.ts
 
 Windows is the main platform, so every push runs the tests on Windows as well as Linux. Paths, `.cmd` wrappers from npm and line endings are the usual Windows surprises; `src/adapters/resolve.ts` explains how Cornerdesk starts the CLIs there.
 
-To try the desktop app from a checkout, run `npm run app`. `npm run dist:app` builds an unsigned installer for your system in `release/`.
+To try the desktop app from a checkout, run `npm run app`. Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm install` if you only need the command line and the tests. `npm run dist:app` builds an unsigned installer for your system in `release/`.
 
 ## Reporting a problem
 
