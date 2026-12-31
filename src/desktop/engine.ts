@@ -27,6 +27,7 @@ import { pressPlan } from "../core/planpress.js";
 import { formatTokens, lean, LEAN, quickByDefault } from "../core/saving.js";
 import { copyMemory, ownFolder, sameFolder } from "../core/apart.js";
 import { AboutYou, MAX_LINE, refuseSecret } from "../core/aboutyou.js";
+import { CheckBook } from "../core/checks.js";
 import { projectMap } from "../core/projectmap.js";
 import { describeDisagreement } from "../core/memory.js";
 import { FolderError, folderPlaces, listFolder, searchFolders, type FolderEntry, type FolderListing, type FolderPlace } from "../core/folders.js";
@@ -332,7 +333,7 @@ const TELL_GRACE_MS = 10_000;
 export const INTERRUPTED_REASON = "The app or the computer closed while this task was running. Your work so far is saved, so pick it up to carry on";
 
 /** A ticket that starts again from nothing. */
-const FRESH: Partial<Ticket> = { questions: [], run: null, more: [], plan: null, checklist: [], ticks: undefined, pm: undefined, tokens: undefined, installOk: false };
+const FRESH: Partial<Ticket> = { questions: [], run: null, more: [], plan: null, checklist: [], ticks: undefined, checkHits: undefined, pm: undefined, tokens: undefined, installOk: false };
 /** T-5, or T-5 and T-6. */
 const names = (list: ReadonlyArray<{ id: string }>) => (list.length > 1 ? `${list.slice(0, -1).map((t) => t.id).join(", ")} and ${list.at(-1)!.id}` : (list[0]?.id ?? ""));
 
@@ -1094,8 +1095,8 @@ export class AppEngine {
         };
       }),
     );
-    const waiting = new AboutYou().all().waiting;
-    return list.map((p) => ({ ...p, learned: waiting.filter((l) => (l.rule ? l.rule.path === p.path : l.project === basename(p.path))).map((l) => ({ text: l.text, rule: !!l.rule, ticket: l.rule?.ticket ?? null })), shares: list.filter((o) => o.id !== p.id && memories.has(o.id) && memories.has(p.id) && sameFolder(memories.get(o.id)!, memories.get(p.id)!)).map((o) => o.name) }));
+    const waiting = new AboutYou().all().waiting, checks = new Map(await Promise.all(list.map(async (p) => [p.id, (await new CheckBook(p.path).all()).waiting] as const)));
+    return list.map((p) => ({ ...p, learned: [...checks.get(p.id)!.map((c) => ({ text: c.say, rule: false, ticket: c.ticket, check: c.id, saw: c.saw, test: c.kind === "test" ? c.test : null })), ...waiting.filter((l) => (l.rule ? l.rule.path === p.path : l.project === basename(p.path))).map((l) => ({ text: l.text, rule: !!l.rule, ticket: l.rule?.ticket ?? null }))], shares: list.filter((o) => o.id !== p.id && memories.has(o.id) && memories.has(p.id) && sameFolder(memories.get(o.id)!, memories.get(p.id)!)).map((o) => o.name) }));
   }
 
   /** Keep a rule that came from a fix, in the words you left it in: for its project, or for all of them. */
@@ -2745,6 +2746,7 @@ export class AppEngine {
   private async closeRun(p: Project, state: RunState, outcome: { kept: boolean; target: string | null; commit: string | null }, decision: string): Promise<void> {
     state.changes = { ...outcome, at: new Date().toISOString() };
     state.worktree = null;
+    if (outcome.kept) await new CheckBook(p.path).note("alarm", (state.checkHits ?? []).filter((h) => h.id && !h.changed), state.id).catch(() => undefined);
     if (state.qa?.pages) delete state.qa.pages;
     for (const point of state.qa?.browser?.points ?? []) delete point.picture;
     for (const mine of [true, false]) await rm(this.picturesOf(p, state.id, mine), { recursive: true, force: true }).catch(() => undefined);
@@ -3520,7 +3522,14 @@ export class AppEngine {
     const names = new Map(projects.map((p) => [p.id, p.name]));
     const card = scorecard(o.all ? every : own, { days: o.days ?? null });
     const named = <T extends { project: string }>(l: T) => ({ ...l, name: names.get(l.project) ?? "" });
-    return { ...card, ask: card.ask.map(named), said: card.said.map(named), ...(await this.modelAdvice(mine, own, every)) };
+    return { ...card, ask: card.ask.map(named), said: card.said.map(named), checks: await this.checkCounts(o.all ? projects : [mine]), ...(await this.modelAdvice(mine, own, every)) };
+  }
+
+  /** What your checks did, in these projects together. */
+  private async checkCounts(projects: Project[]) {
+    const sum = { kept: 0, caught: 0, alarms: 0 };
+    for (const { counts } of await Promise.all(projects.map((p) => new CheckBook(p.path).view()))) for (const k of ["kept", "caught", "alarms"] as const) sum[k] += counts[k];
+    return sum;
   }
 
   /** The offices of a recipe where a ticket's model can be picked. */
@@ -3639,7 +3648,7 @@ export class AppEngine {
   /** What your rules take in every session, and the ones that say the same or clash. It uses no AI. */
   async rules(id: string) {
     const p = await this.project(id), { book } = await this.ruleBook(p);
-    return { ...(await book.view()), looking: this.looking.has(p.id) };
+    return { ...(await book.view()), looking: this.looking.has(p.id), checks: (await new CheckBook(p.path).view()).list };
   }
 
   /** The projects whose rules an AI looks at now. */
@@ -3660,6 +3669,26 @@ export class AppEngine {
       if (how !== "both" && recipe.brain.agentFiles) await syncAgentFiles(p.path, brain).catch((err: Error) => logProblem("rules", err));
     }
     return this.rules(id);
+  }
+
+  /** Keep a check, or take one out. ticket: it got in the way there, so it counts as a false alarm. */
+  async setCheck(id: string, body: { do?: unknown; id?: unknown; ticket?: unknown }): Promise<{ checks: Awaited<ReturnType<CheckBook["view"]>>["list"] }> {
+    const p = await this.project(id), book = new CheckBook(p.path), key = String(body.id ?? "");
+    if (body.do !== "keep" && body.do !== "drop") throw new AppError("Keep a check, or remove it.");
+    const t = body.ticket === undefined ? null : (await this.ticketOf(p, String(body.ticket))).t;
+    try {
+      if (body.do === "keep") await book.keep(key);
+      else {
+        const offered = (await book.all()).waiting.some((c) => c.id === key), c = await book.drop(key, t?.run ?? undefined);
+        // One you never wanted leaves the ticket it came with right away. That one's work is done, so no run would do it.
+        const run = offered && c.kind === "test" ? await new RunStore(p.path).load(c.run).catch(() => null) : null;
+        if (run?.worktree && run.status === "done") await book.clear(run.worktree.path, run.worktree.base);
+      }
+    } catch (err) {
+      throw new AppError((err as Error).message, 409);
+    }
+    if (t?.checkHits) await new TicketStore(p.path).move(t.id, t.status, t.history[t.history.length - 1]!.note, { checkHits: t.checkHits.filter((h) => h.id !== key) });
+    return { checks: (await book.view()).list };
   }
 
   private async lookAtRules(p: Project, book: RuleBook, recipe: Recipe): Promise<void> {
@@ -4923,6 +4952,7 @@ export class AppEngine {
     // Each point's answer from the newest check. A point that nobody answered stays null once the work is done.
     const ticks = saved.ticks || saved.status === "done" ? t.acceptance.map((_, i) => saved.ticks?.[i] ?? null) : undefined;
     if (JSON.stringify(ticks) !== JSON.stringify(t.ticks)) t = (await store.move(t.id, t.status, t.history[t.history.length - 1]!.note, { ticks })) ?? t;
+    if (JSON.stringify(saved.checkHits) !== JSON.stringify(t.checkHits)) t = (await store.move(t.id, t.status, t.history[t.history.length - 1]!.note, { checkHits: saved.checkHits })) ?? t;
     const pmNow = pmView(saved.pm);
     if (pmNow) t = (await store.move(t.id, t.status, t.history[t.history.length - 1]!.note, { pm: pmNow })) ?? t;
     if (saved.status === "paused" && saved.brake?.ask) {
@@ -4973,7 +5003,8 @@ export class AppEngine {
       if (checklist.length || t.checklist?.length) t = (await store.move(t.id, t.status, t.history[t.history.length - 1]!.note, { checklist })) ?? t;
       const yours = checklist.length ? ` ${checklist.length === 1 ? "One thing is" : `${checklist.length} things are`} left that only you can check.` : "";
       const no = ticks?.filter((x) => x?.result === "failed").length ?? 0;
-      const unmet = no ? ` ${no === 1 ? "One point of its list isn't" : `${no} points of its list aren't`} met.` : "";
+      const hits = saved.checkHits ?? [], checks = !hits.length ? "" : hits.every((h) => h.changed) ? " It changes a test you kept." : " It doesn't pass a check you kept.";
+      const unmet = checks + (no ? ` ${no === 1 ? "One point of its list isn't" : `${no} points of its list aren't`} met.` : "");
       const broken = !no && brokenPoints(saved.qa?.browser).length ? " QA found something broken in the browser." : "";
       if (!saved.worktree && !saved.changes) {
         await store.move(t.id, "shipped", "Done, right in your folder: it has no git history, so there was no branch to keep.", { summary });

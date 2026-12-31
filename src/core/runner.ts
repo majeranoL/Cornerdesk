@@ -9,6 +9,7 @@ import { agentFilesCurrent, linesRead, syncAgentFiles, withoutRead } from "./age
 import { stripSource } from "./memory.js";
 import { Brain } from "./brain.js";
 import { brakeHit, brakeText, goOnBrake, limitUsed, newBrake, readBrake, restBrake, startBrake, ticketBrake } from "./brake.js";
+import { checkAsk, CheckBook, type Hit, hitFindings, takeIdeas } from "./checks.js";
 import { toolName } from "./agents.js";
 import { inTurn } from "./files.js";
 import {
@@ -387,6 +388,8 @@ export class Runner {
     // A fix, or a change to a plan. Not your answer to a question, or what QA found.
     const replan = !options.approve && !!options.feedback?.trim() && ((!!state.approval && !state.approval.questions) || state.pm?.ask?.kind === "plan");
     if (((more && !this.fixesBroken(state, more)) || replan) && !state.outside && state.recipe.brain.learn) state.corrected = true;
+    // Only for a version you got to see: words you add on the way say nothing about one.
+    if (state.corrected && state.status === "done" && state.worktree) state.before = await snapshot(state.worktree.path).catch(() => undefined);
     if (options.pictures?.length) state.pictures = [...(state.pictures ?? []), ...options.pictures];
     // Your words can change what "done" means, so the list may be written again. Without them it stays as it is.
     if (state.writeUp && ((more && !this.fixesBroken(state, more)) || options.feedback?.trim())) state.writeUp.open = true;
@@ -467,6 +470,7 @@ export class Runner {
 
   /** Open a finished run again for what you added to it. The work so far stays on its branch, and so do the sessions. */
   private addMore(state: RunState, more: string): void {
+    delete state.checkFixed;
     const added = `Added to this ticket, with the work so far already on this branch: ${more}`;
     state.task = `${state.task}\n\n${added}`;
     // Fix these: what QA found broken is all that is new, so only that is tested again.
@@ -489,6 +493,55 @@ export class Runner {
     state.stage = "author";
     state.round = 0;
     state.qaTries = 0;
+  }
+
+  /** What goes with a fix you asked for: a rule for later work, and a check that would have caught it. */
+  private fixAsk(state: RunState): string {
+    return state.before ? `${RULE_ASK}\n${checkAsk(!!state.recipe.qa?.tests && this.testSuites(state).length > 0)}` : RULE_ASK;
+  }
+
+  /** Holds the work to the checks you kept. No AI, and one round of fixes: after that it goes on and you see what it doesn't pass. */
+  private async holdToChecks(state: RunState): Promise<Finding[]> {
+    delete state.checkHits;
+    if (!state.worktree) return [];
+    const { path, base } = state.worktree, book = new CheckBook(this.opts.repoDir);
+    let hits: Hit[];
+    try {
+      await book.clear(path, base);
+      hits = await book.hits(base, await snapshot(path));
+    } catch (err) {
+      // You hear about it: work nobody checked shouldn't look checked.
+      state.checkHits = [{ id: "", say: "Your checks couldn't run on this change.", where: firstLine((err as Error).message) }];
+      return [];
+    }
+    if (!hits.length) return [];
+    state.checkHits = hits;
+    const wrong = hits.filter((h) => !h.changed);
+    await book.note("caught", wrong, state.id);
+    if (!wrong.length || state.checkFixed) return [];
+    state.checkFixed = true;
+    return hitFindings(wrong);
+  }
+
+  /** The kept tests among those that failed, so you can tell a wrong check from a wrong change. */
+  private async testHits(state: RunState, res: CommandResult): Promise<void> {
+    if (res.passed || res.missing) return;
+    const book = new CheckBook(this.opts.repoDir), hits = await book.failed(res.output);
+    await book.note("caught", hits, state.id);
+    if (hits.length) state.checkHits = [...(state.checkHits ?? []).filter((h) => !hits.some((x) => x.id === h.id)), ...hits];
+  }
+
+  /** The work is done: the checks that came with your fix are tried on both versions, and what holds is offered to you. */
+  private async proveIdeas(state: RunState): Promise<void> {
+    const { ideas, before, worktree } = state;
+    delete state.ideas;
+    delete state.before;
+    if (!ideas?.length || !before || !worktree) return;
+    const suites = state.recipe.qa?.tests ? this.testSuites(state) : [];
+    // It is an extra: when it can't be tried, the ticket is as done as before.
+    await snapshot(worktree.path)
+      .then((now) => new CheckBook(this.opts.repoDir).prove(ideas, { run: state.id, ticket: ticketOfRun(state), base: worktree.base, before, now, suites, signal: this.opts.signal }))
+      .catch(() => undefined);
   }
 
   /** What the first session wrote the chat message up as. It goes in the task, so every later step works from it. */
@@ -1084,7 +1137,7 @@ export class Runner {
         }) + (phase === "plan" ? `\n\n${bestPlanLines(more!, null, true)}` : more ? `\n\n${moreToolsLines(more).join("\n")}` : "");
     let formatIssue: string | null = null;
     for (;;) {
-      const whole = `${base}${state.corrected ? `\n\n${RULE_ASK}` : ""}${started ? "" : picked}${sketching ? `\n\n${SKETCH_LINES}` : ""}`;
+      const whole = `${base}${state.corrected ? `\n\n${this.fixAsk(state)}` : ""}${started ? "" : picked}${sketching ? `\n\n${SKETCH_LINES}` : ""}`;
       const prompt = formatIssue ? `${whole}\n\nYour last answer didn't match the format asked (${formatIssue}). Answer again in that format.` : whole;
       const { outcome, over } = await this.pmCall(state, pm, crew, { prompt, access: reads ? "read" : "write", schema: state.writeUp ? ONE_CHAT_REPORT_SCHEMA : ONE_REPORT_SCHEMA, tools: reads ? pmTools(null, false) : ONE_TOOLS, agents: {}, cap, parts: true, more });
       if (outcome.kind === "ok" || over) {
@@ -1341,7 +1394,7 @@ export class Runner {
     let formatIssue: string | null = null;
     for (;;) {
       const base = pm.nextPrompt ? withNote(pm.nextPrompt, pm.note) : workPrompt({ task: state.task, crew, size, sizing: s, settings, agents, limit: pm.limit ?? limitFor(size, settings, s.estimateTokens), qaRequired, testCommand: test, note: pm.note, check, outsideQa: outsideQaFor, outside });
-      const whole = `${base}${state.corrected ? `\n\n${RULE_ASK}` : ""}`;
+      const whole = `${base}${state.corrected ? `\n\n${this.fixAsk(state)}` : ""}`;
       const prompt = formatIssue ? `${whole}\n\nYour last answer didn't match the format asked (${formatIssue}). Answer again in that format.` : whole;
       const callsBefore = pm.calls.length;
       const { outcome, over } = await this.pmCall(state, pm, crew, { prompt, access: "write", schema: PM_REPORT_SCHEMA, tools: pmTools(size, Object.keys(agents).length > 0, pmEdits(size, settings, crew)), agents, cap: pm.limit, more });
@@ -1669,6 +1722,13 @@ export class Runner {
   /** The app runs the project's tests on the branch (no tokens). A failure goes back to the PM's team, then to you. */
   private async pmCheck(state: RunState, pm: PmState): Promise<"done" | "again" | "stop"> {
     const qa = state.recipe.qa;
+    const broke = await this.holdToChecks(state);
+    if (broke.length) {
+      pm.nextPrompt = `The change breaks ${broke.length === 1 ? "a check" : "checks"} the person kept from an earlier mistake:\n${broke.map((f) => `- ${renderFinding(f)}`).join("\n")}\n\nFix that and nothing else, then answer.`;
+      pm.qaNudged = false;
+      pm.stage = "work";
+      return "again";
+    }
     const suites = qa?.tests ? this.testSuites(state) : [];
     const command = suitesCommand(suites);
     if (!qa || !command || this.stopped) return this.stopped ? (await this.finish(state, "paused", STOPPED_REASON), "stop") : "done";
@@ -1686,6 +1746,7 @@ export class Runner {
     await this.emit(state, { type: "qa.finished", what: "tests", command, passed: res.missing ? null : res.passed, note, ms: res.ms });
     state.baton.tests = { command, passed: res.missing ? null : res.passed };
     if (res.passed || res.missing) return "done";
+    await this.testHits(state, res);
     pm.testFails += 1;
     const settings = pmSettings(state.recipe);
     if (pm.testFails <= settings.fixRounds) {
@@ -1698,7 +1759,8 @@ export class Runner {
       pm.stage = "work";
       return "again";
     }
-    await this.pmAsk(state, pm, "stuck", `${note} The team's fix didn't make it pass. Go ahead for another try, or close the ticket.`);
+    const kept = (state.checkHits ?? []).filter((h) => !h.changed);
+    await this.pmAsk(state, pm, "stuck", `${note} The team's fix didn't make it pass.${kept.length ? ` It fails a check you kept: ${kept.map((h) => h.say.replace(/\.$/, "")).join("; ")}. If the check is wrong, remove it first.` : ""} Go ahead for another try, or close the ticket.`);
     return "stop";
   }
 
@@ -2101,6 +2163,13 @@ export class Runner {
     const at = () => this.now().toISOString();
     const result: QaResult = { tests: null, page: null };
     let failed: Finding | null = null;
+    const broke = await this.holdToChecks(state);
+    if (broke.length) {
+      state.baton = { ...state.baton, openFindings: broke, next: "Fix what breaks the person's checks, and nothing else." };
+      state.stage = "fix";
+      await this.handoff(state, this.holder(state, phase, "fix"), phase.name, "a check you kept failed");
+      return "fix";
+    }
 
     if (qa.tests) {
       const suites = this.testSuites(state);
@@ -2128,6 +2197,7 @@ export class Runner {
         const note = testNote(res, qa.timeoutMinutes) + (res.missing && !res.suites ? " Check the test command in Settings." : "");
         await this.emit(state, { type: "qa.finished", what: "tests", command, passed: res.missing ? null : res.passed, note, ms: res.ms });
         state.baton.tests = { command, passed: res.missing ? null : res.passed };
+        await this.testHits(state, res);
         if (!res.passed && !res.missing) failed = qaFinding("tests", note, res.output);
       }
     }
@@ -2532,7 +2602,7 @@ export class Runner {
       const model = desk.model ?? deskModelFor(state.recipe, agent, desk.worker);
       const pictures = isReview ? null : await this.pictureNote(state, key, resumes, agent, model);
       const worded = pictures ? pictures.add(prompt) : prompt;
-      const ruled = state.corrected && lead && !isReview ? `${worded}\n\n${RULE_ASK}` : worded;
+      const ruled = state.corrected && lead && !isReview ? `${worded}\n\n${this.fixAsk(state)}` : worded;
       const asked = writes ? withWriteUp(ruled) : ruled;
       const full = new AbortController();
       const watch = desk.room === undefined ? null : new SessionWatch(undefined, pmSettings(state.recipe).countBy);
@@ -3052,6 +3122,11 @@ export class Runner {
       state.baton = applyWork(state.baton, info, work);
     }
     await this.store.saveStep(state.id, state.step, phase.name, role, agent, report);
+    if (!isReview && state.corrected && state.before) {
+      const { lessons, ideas } = takeIdeas(report.lessons ?? []);
+      state.ideas = [...(state.ideas ?? []), ...ideas].slice(0, 3);
+      report = { ...report, lessons } as WorkReport;
+    }
     const learned = await brain.writeStep(state, role, report, state.recipe.team ? this.label(state, seat) : undefined);
     if (!isReview) delete state.corrected;
     const team = state.recipe.team ? { worker: seat.worker, name: this.label(state, seat), lead: true } : {};
@@ -3350,6 +3425,7 @@ export class Runner {
     } else if (this.held && status === "failed") {
       return this.pauseAtBrake(state);
     }
+    if (status === "done") await this.proveIdeas(state);
     state.status = status;
     state.reason = reason;
     if (status === "done") {

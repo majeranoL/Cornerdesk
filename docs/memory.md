@@ -38,6 +38,22 @@ An AI that learns something about you that holds in all your projects (how you w
 
 Turn off **Learn from this project** (Memory, under Where it's kept, or `brain.learn: false`) and nothing its tasks learn is saved, about the project or about you. No lesson is saved that holds a key, a password, an email address, a phone number or a long number. A person's name can still slip through, so look at the lines now and then: **Undo** takes one back.
 
+## Checks from your fixes
+
+A rule is something the AI can forget. A check isn't: every later ticket in the project is held to it, with no AI and no tokens.
+
+- **Where one comes from:** you send a finished ticket back and say what's wrong. Whoever fixes it may add one check, of the first kind that fits. Most fixes need none, and nothing checks taste or looks.
+  - **A test** in a file of its own, for something the app did wrong. Only in projects whose tests the app runs.
+  - **Words** that don't belong in some files, like `alert(` in `.js`, or a file to leave alone, like `package.json`. This one only reads the changes. It runs nothing, so it works in every project.
+- **It has to prove itself first.** It must catch the version you sent back and pass the fix. For a test, the app runs that file on both versions in a copy it throws away, with your packages and without your `.env` files. What proves nothing isn't offered, and you aren't told. A test can fail on the old version for a poor reason, like a file that wasn't there yet, so the card shows what it said.
+- **You decide.** Nothing is held to it until you press **Keep**. **No thanks** takes a test out of the ticket it came with.
+- **When a later ticket breaks one**, the builder hears what to do instead and gets one round of fixes. If that doesn't help, the ticket comes to you with the check in red, and **Keep anyway** and **Remove this check** beside it. It never ships by itself. A kept test that fails is treated like your other tests, and the ticket names the check.
+- **Old code never stops a ticket.** Words count only when there are more of them than before.
+- **A ticket that changes a kept test** says so above **Keep**.
+- **To take one out**, press **Remove** in the list on the Memory page. A removed test's file leaves the project with the next ticket you keep.
+
+A project has at most 20. **Tickets > Results** counts how many you kept, the mistakes they caught before you saw them, and the false alarms: tickets you kept past a check, or where you removed it. They are saved in `.ai-connectors/local/checks.json`, on your computer only. A ticket made from a GitHub issue never adds one.
+
 ## A map of the project
 
 Before it looks at any file, every AI gets a short map of the code: the main folders, the files most others use, the database tables (Prisma, TypeORM, Django, Frappe and SQL files) and the main tools. The app makes it on your computer with no AI, from the files git knows, and makes it again when they change. It is at most about 200 tokens, reads JavaScript, TypeScript and Python, and shows on the Memory page. The idea comes from [Graphify](https://github.com/Graphify-Labs/graphify), which maps far more for its own tool.

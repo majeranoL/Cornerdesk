@@ -358,6 +358,8 @@ export async function startApp(opts: AppServerOptions): Promise<AppServer> {
             return send(200, await engine.rules(id));
           case "POST rules":
             return send(200, await engine.setRules(id, await readJson(req)));
+          case "POST check":
+            return send(200, await engine.setCheck(id, await readJson(req)));
           case "GET practice":
             return send(200, await engine.practice(id));
           case "GET practice/*":

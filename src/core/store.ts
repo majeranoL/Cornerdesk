@@ -10,6 +10,7 @@ import { renderBatonMarkdown } from "./baton.js";
 import { readShared, writeAtomic } from "./files.js";
 import type { Recipe } from "./recipe.js";
 import type { AgentName, Baton, Finding, Part, PerAgent, Role, WorkReport } from "./schemas.js";
+import type { Hit, Idea } from "./checks.js";
 import type { PointTick } from "./ticks.js";
 import type { TokenUse } from "./tokens.js";
 import type { LimitReading, UsageLevel } from "./usage.js";
@@ -108,6 +109,14 @@ export interface RunState {
   budgetStep?: number | null;
   /** You just asked for a fix, and whoever makes it may offer one rule from your words. */
   corrected?: boolean;
+  /** The files as they were when you asked for that fix, as a git tree: a check has to catch this version. */
+  before?: string;
+  /** Checks that came with the fix, tried once the work is done. */
+  ideas?: Idea[];
+  /** Kept checks this work doesn't pass, as it stands. */
+  checkHits?: Hit[];
+  /** The one round of fixes for them is used. */
+  checkFixed?: boolean;
   /** What QA ran by itself on the run's branch: the tests and the app check. */
   qa?: QaResult | null;
   /** What only you can check, from the reviews: a real sign-in, a payment, how it looks on your phone. */

@@ -4,6 +4,9 @@
 
 The whole office from the app, on any AI you bring.
 
+### Learns from its mistakes
+- **A fix can leave a check behind.** Send a ticket back, and whoever fixes it may add a test, or words that don't belong in the code. The app first shows that it catches the version you sent back and passes the fix, then you press **Keep**. Every later ticket is held to it with no AI, and gets one round of fixes when it breaks one. Checks sit in your rules on the Memory page, and Results counts what they caught and the false alarms ([guide](docs/memory.md#checks-from-your-fixes)).
+
 ### Simpler and steadier
 - **The app is called Cornerdesk now**, in its window, its installer and the README. The `ai-connectors` command, `ai-connectors.yaml` and the `.ai-connectors` folders keep their name, so your projects, teams, keys and tickets open as before.
 - **The Office is calmer.** An office with nobody in it shows only its name, on its own floor; point at it to add a worker. Adding, designing, replay and turning are in one **Office menu**.
