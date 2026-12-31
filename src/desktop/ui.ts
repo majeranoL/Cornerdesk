@@ -138,7 +138,7 @@ ${LOOK_CSS}
   #tkform .grid { grid-template-columns: 110px minmax(0, 1fr); }
   #tkform .grid input, #tkform .grid select { width: 100%; }
   #tkbox .sheet { padding: 0; border: 0; overflow: hidden; } #tkbox .tk { margin: 0; overflow: auto; overflow-wrap: anywhere; } #tkbox .tk > .head { cursor: default; position: sticky; top: 0; background: var(--panel); z-index: 1; } #tkbox .ttl { white-space: normal; }
-  .tk .installing { margin: 8px 0 0; color: var(--muted); } .mine { margin: 12px 0; } .mine .sends { margin-bottom: 0; } .hits b { color: var(--bad); } .hits ul { list-style: none; margin: 4px 0 0; padding: 0; } .hits li { display: flex; gap: 12px; align-items: center; } .hits li span { flex: 1; } .hits small { color: var(--muted); overflow-wrap: anywhere; }
+  .tk .installing { margin: 8px 0 0; color: var(--muted); } .mine { margin: 12px 0; } .mine .sends { margin-bottom: 0; } .hits b { color: var(--bad); } .hits ul { list-style: none; margin: 4px 0 0; padding: 0; } .hits li { display: flex; gap: 12px; align-items: center; } .hits li span { flex: 1; } .hits small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
   .tk ol.points { margin-bottom: 12px; } .points li { margin: 4px 0; overflow-wrap: anywhere; } .points li > span { display: block; font-size: 13px; color: var(--muted); } .points li > .ok { color: var(--ok); } .points li > .bad { color: var(--bad); } .points .sends { margin: 0; }
   /* What goes with Keep, beside it on every ticket and in the chat: each a box to tick. */
   .sends, .tk .tkbox ul.sends { list-style: none; margin: 8px 0 12px; padding: 0; } .sends li { padding: 4px 0; }

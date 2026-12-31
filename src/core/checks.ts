@@ -136,8 +136,11 @@ export function oneTest(suites: readonly TestSuite[], file: string): TestSuite |
 }
 
 /** The line that says why a test failed, for you to judge. */
-function whyFailed(output: string): string {
+export function whyFailed(output: string): string {
   const lines = output.split("\n").map((l) => l.trim()).filter(Boolean);
+  // Jest puts what it wanted and what it got on two lines.
+  const got = lines.find((l) => /^Received\b/.test(l)), wanted = lines.find((l) => /^Expected\b/.test(l));
+  if (got && wanted) return `${wanted}, ${got.replace(/^R/, "r")}`.slice(0, 200);
   return (lines.find((l) => /^(?:\w*Error|Expected|expected|assert|E\s)\b/.test(l)) ?? lines.find((l) => /error|fail/i.test(l)) ?? "It failed.").slice(0, 200);
 }
 

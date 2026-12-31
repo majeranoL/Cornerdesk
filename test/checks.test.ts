@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { StepRequest } from "../src/adapters/types.js";
 import { initCommand } from "../src/cli/commands.js";
-import { CheckBook, checkAsk, oneTest, takeIdeas } from "../src/core/checks.js";
+import { CheckBook, checkAsk, oneTest, takeIdeas, whyFailed } from "../src/core/checks.js";
 import { Recipe, loadRecipe, RECIPE_FILE, recipeToYaml } from "../src/core/recipe.js";
 import { Runner } from "../src/core/runner.js";
 import { startApp, type AppServer } from "../src/desktop/server.js";
@@ -80,6 +80,13 @@ describe("what an AI offers", () => {
     expect(oneTest([{ dir: "back", command: "pnpm test" }, { dir: "front", command: "npm test" }], "front/a.test.ts")).toEqual({ dir: "front", command: "npm test -- a.test.ts" });
     expect(oneTest([{ dir: "", command: "make test" }], "a.test.js")).toEqual({ dir: "", command: "make test" });
     expect(oneTest([{ dir: "back", command: "npm test" }], "front/a.test.ts")).toBeNull();
+  });
+});
+
+describe("why the old version failed", () => {
+  it("keeps what was wanted and what came, the way Jest prints them", () => {
+    expect(whyFailed("FAIL a.spec.ts\n\n    Expected: false\n    Received: true\n")).toBe("Expected: false, received: true");
+    expect(whyFailed("x\nAssertionError: expected 10 to be 7\n")).toBe("AssertionError: expected 10 to be 7");
   });
 });
 
