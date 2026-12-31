@@ -10,6 +10,7 @@ import { PICKS, SIZES, type PickedModel, type Size } from "./pmsettings.js";
 import { asDescription, type IssueRef } from "./issues.js";
 import type { PullRequest } from "./pullrequest.js";
 import { STATE_DIR, type RunState } from "./store.js";
+import type { Hit } from "./checks.js";
 import type { PointTick } from "./ticks.js";
 
 /**
@@ -191,6 +192,8 @@ export interface Ticket extends TicketInput {
   checklist?: string[];
   /** An answer for each acceptance point, once the work was checked: null for one that nobody answered. */
   ticks?: Array<PointTick | null>;
+  /** Checks you kept that its changes don't pass, as they stand. */
+  checkHits?: Hit[];
   /** Why you closed it or took it back, when you said. */
   why?: Why;
   /** What the team says it did, once it's done. */

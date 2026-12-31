@@ -138,7 +138,7 @@ ${LOOK_CSS}
   #tkform .grid { grid-template-columns: 110px minmax(0, 1fr); }
   #tkform .grid input, #tkform .grid select { width: 100%; }
   #tkbox .sheet { padding: 0; border: 0; overflow: hidden; } #tkbox .tk { margin: 0; overflow: auto; overflow-wrap: anywhere; } #tkbox .tk > .head { cursor: default; position: sticky; top: 0; background: var(--panel); z-index: 1; } #tkbox .ttl { white-space: normal; }
-  .tk .installing { margin: 8px 0 0; color: var(--muted); } .mine { margin: 12px 0; } .mine .sends { margin-bottom: 0; }
+  .tk .installing { margin: 8px 0 0; color: var(--muted); } .mine { margin: 12px 0; } .mine .sends { margin-bottom: 0; } .hits b { color: var(--bad); } .hits ul { list-style: none; margin: 4px 0 0; padding: 0; } .hits li { display: flex; gap: 12px; align-items: center; } .hits li span { flex: 1; } .hits small { color: var(--muted); overflow-wrap: anywhere; }
   .tk ol.points { margin-bottom: 12px; } .points li { margin: 4px 0; overflow-wrap: anywhere; } .points li > span { display: block; font-size: 13px; color: var(--muted); } .points li > .ok { color: var(--ok); } .points li > .bad { color: var(--bad); } .points .sends { margin: 0; }
   /* What goes with Keep, beside it on every ticket and in the chat: each a box to tick. */
   .sends, .tk .tkbox ul.sends { list-style: none; margin: 8px 0 12px; padding: 0; } .sends li { padding: 4px 0; }
@@ -1411,22 +1411,27 @@ ${LOOK_CSS}
     $("learned").hidden = !l;
     if (JSON.stringify(l || null) === JSON.stringify(learnedNow)) return;
     learnedNow = l || null; say("learnedmsg", "");
-    var rule = !!(l && l.rule);
-    $("learnedhead").textContent = rule ? "A rule from your fix?" : "Learned about you";
+    var rule = !!(l && l.rule), check = !!(l && l.check);
+    $("learnedhead").textContent = check ? "A check from your fix?" : rule ? "A rule from your fix?" : "Learned about you";
     $("learnedtext").textContent = l ? l.text : ""; $("learnedrule").value = l ? l.text : "";
     $("learnedtext").hidden = rule; $("learnedrule").hidden = $("learnedevery").hidden = !rule;
     $("learnedkeep").textContent = rule ? "Keep for this project" : "Keep";
-    $("learnedhelp").textContent = rule ? (l.ticket ? "From " + l.ticket + ". " : "") + "Every later ticket reads it. A project rule also goes into AGENTS.md." : "Then every project's AI knows it.";
+    $("learnedhelp").textContent = check ? (l.ticket ? "From " + l.ticket + ". " : "") + "It caught the version you sent back (" + l.saw + ") and passes the fix. " + (l.test ? "It is the test " + l.test + ". No thanks takes it out of the ticket." : "Later tickets are held to it, with no AI.") : rule ? (l.ticket ? "From " + l.ticket + ". " : "") + "Every later ticket reads it. A project rule also goes into AGENTS.md." : "Then every project's AI knows it.";
+  }
+  function checkPress(what, id, msg) {
+    say(msg, "");
+    return api("POST", "/api/projects/" + current + "/check", { "do": what, id: id }).then(function () { if (view === "memory") loadRules(); return loadProjects(); }).catch(function (e) { say(msg, e.message); });
   }
   function keepLearned(where) {
     if (!learnedNow) return;
+    if (learnedNow.check) return checkPress("keep", learnedNow.check, "learnedmsg");
     if (!learnedNow.rule) return aboutYou("keep", learnedNow.text, "learnedmsg");
     say("learnedmsg", "");
     return api("POST", "/api/about", { do: "keep", text: learnedNow.text, as: $("learnedrule").value, where: where }).then(function (d) { drawAbout(d); if (view === "memory") loadRules(); return loadProjects(); }).catch(function (e) { say("learnedmsg", e.message); });
   }
   $("learnedkeep").addEventListener("click", function () { keepLearned("project"); });
   $("learnedevery").addEventListener("click", function () { keepLearned("every"); });
-  $("learnedno").addEventListener("click", function () { if (learnedNow) aboutYou("refuse", learnedNow.text, "learnedmsg"); });
+  $("learnedno").addEventListener("click", function () { if (learnedNow && learnedNow.check) checkPress("drop", learnedNow.check, "learnedmsg"); else if (learnedNow) aboutYou("refuse", learnedNow.text, "learnedmsg"); });
   $("aboutlist").addEventListener("click", function (e) { var b = e.target.closest("[data-about]"); if (b) aboutYou(b.getAttribute("data-about"), b.getAttribute("data-text"), "rulesmsg", b.hasAttribute("data-rule")); });
   $("shareskeep").addEventListener("click", function () { var p = proj(); if (p) keep("aic.shares." + p.id, p.shares.join("\n")); $("shares").hidden = true; });
   $("sharessplit").addEventListener("click", function () {
@@ -3244,6 +3249,20 @@ ${LOOK_CSS}
   function tkTickBox(t, c) {
     return '<label><input type="checkbox" data-tick="' + esc(t.id) + '" data-n="' + t.checklist.indexOf(c) + '"' + (tkTicks(t).indexOf(c) >= 0 ? " checked" : "") + "><span>" + esc(c) + "</span></label>";
   }
+  // Checks you kept that this ticket doesn't pass, or a kept test it changes. Keeping it stays your choice.
+  function brokenChecks(t) { return (t.checkHits || []).filter(function (h) { return !h.changed; }); }
+  function hitsHtml(t) {
+    var hits = t.checkHits || [], bad = brokenChecks(t); if (!hits.length) return "";
+    return '<div class="mine hits"><b>' + (bad.length ? "It doesn't pass " + (hits.length === 1 ? "a check you kept" : "checks you kept") : "It changes " + (hits.length === 1 ? "a test you kept" : "tests you kept") + ". Look at that part first") + '</b><ul>' + hits.map(function (h) {
+      return "<li><span>" + esc(h.say) + " <small>" + (h.changed ? "Changed: " : "") + esc(h.where) + "</small></span>" + (h.id && !h.changed ? '<button type="button" data-hit="' + esc(h.id) + '" data-id="' + esc(t.id) + '" title="For a check that is wrong. Later tickets are not held to it">Remove this check</button>' : "") + "</li>";
+    }).join("") + '</ul><span class="msg" data-hitmsg="' + esc(t.id) + '"></span></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-hit]"); if (!b || !tkData) return;
+    var id = b.getAttribute("data-id"); b.disabled = true;
+    api("POST", "/api/projects/" + tkData.project + "/check", { "do": "drop", id: b.getAttribute("data-hit"), ticket: id }).then(function () { tkSeen = ""; return loadTickets(); })
+      .catch(function (err) { b.disabled = false; var m = document.querySelector(tkRoot() + ' [data-hitmsg="' + id + '"]'); if (m) { m.textContent = err.message; m.className = "msg bad"; } });
+  });
   function tkCheckHtml(t) {
     // A point of the list below has its box there.
     var inList = tkDone(t) ? t.ticks.filter(Boolean).map(function (x) { return x.note; }) : [];
@@ -3285,14 +3304,14 @@ ${LOOK_CSS}
     var away = '<button data-act="close" data-id="' + id + '">Throw it away</button>';
     if (tkLater[t.id] && (t.later || []).length) return laterHtml(t);
     if (tkClose[t.id]) return closeHtml(t);
-    if (t.first) return '<p class="did">' + esc(headline(t.summary || (c && c.c || {}).summary, t.title)) + "</p>" + (tkDone(t) ? tkPointsHtml(t) : "") + tkCheckHtml(t) + chg + '<div class="tkbox ship"><b>Keep ' + esc(t.first) + " first.</b> This is built on it, and here you see only what this ticket added." +
+    if (t.first) return '<p class="did">' + esc(headline(t.summary || (c && c.c || {}).summary, t.title)) + "</p>" + (tkDone(t) ? tkPointsHtml(t) : "") + hitsHtml(t) + tkCheckHtml(t) + chg + '<div class="tkbox ship"><b>Keep ' + esc(t.first) + " first.</b> This is built on it, and here you see only what this ticket added." +
       '<div class="row">' + (trying(t.run) ? tryButton(t.run) : "") + away + msg() + '</div><div class="tryline" role="status">' + tryLine(t.run) + "</div>" + (trying(t.run) ? "" : moreHtml(t.id, false, '<div class="row">' + tryButton(t.run) + "</div>")) + "</div>" + notesBar(t) + tkDiffHtml(t);
     var none = tkTest[t.id] ? '<div class="tryline">QA uses this version of your app in a window you don\'t see. About 25k to 45k new tokens on Haiku, 60k at most.</div>' : "";
-    return '<p class="did">' + esc(headline(t.summary || (c && c.c || {}).summary, t.title)) + "</p>" + (tkDone(t) ? tkPointsHtml(t) : "") + tkCheckHtml(t) + chg + '<div class="tkbox ship">' + (t.shipsItself ? "<b>It ships on its own once the work in your project folder is done.</b> " : "") +
+    return '<p class="did">' + esc(headline(t.summary || (c && c.c || {}).summary, t.title)) + "</p>" + (tkDone(t) ? tkPointsHtml(t) : "") + hitsHtml(t) + tkCheckHtml(t) + chg + '<div class="tkbox ship">' + (t.shipsItself ? "<b>It ships on its own once the work in your project folder is done.</b> " : "") +
       (stuck ? '<div class="row"><button data-act="look" data-id="' + id + '">Look again</button>' + away + msg(stuck) + "</div>" :
       !st ? '<p class="tknote">Looking at what could go out...</p>' :
         (e.pull ? "" : keepsWord(st.branch, e)) +
-        '<div class="row"><button class="primary" data-act="' + (e.pull ? "pull" : "approve") + '" data-id="' + id + '"' + (read && !e.busy && pullReady(e) ? "" : " disabled") + (e.pull ? ">Open the pull request</button>" : ">Keep</button>") + (trying(t.run) ? tryButton(t.run) : "") + (tkTest[t.id] ? testButton(t) : away) + (brokenIn(c && c.c) ? '<button data-act="fixbroken" data-id="' + id + '" title="Sends what QA found broken to the team, and tests only that again">Fix these</button>' : "") + (e.busy ? msg(sendsWord(e), true) : msg(e.note)) + "</div>" + none + '<div class="tryline" role="status">' + tryLine(t.run) + "</div>" +
+        '<div class="row"><button class="primary" data-act="' + (e.pull ? "pull" : "approve") + '" data-id="' + id + '"' + (read && !e.busy && pullReady(e) ? "" : " disabled") + (e.pull ? ">Open the pull request</button>" : brokenChecks(t).length ? ">Keep anyway</button>" : ">Keep</button>") + (trying(t.run) ? tryButton(t.run) : "") + (tkTest[t.id] ? testButton(t) : away) + (brokenIn(c && c.c) ? '<button data-act="fixbroken" data-id="' + id + '" title="Sends what QA found broken to the team, and tests only that again">Fix these</button>' : "") + (e.busy ? msg(sendsWord(e), true) : msg(e.note)) + "</div>" + none + '<div class="tryline" role="status">' + tryLine(t.run) + "</div>" +
         moreHtml(t.id, e.push || e.deploy || e.pull, sendsHtml(e, t.id) + (trying(t.run) || tkTest[t.id] ? "" : '<div class="row">' + tryButton(t.run) + testButton(t) + "</div>"))) + "</div>" + (t.shipsItself ? "" : notesBar(t)) + tkDiffHtml(t);
   }
   // Later parts of the goal hold this one's code, so they can't stay when it goes.
@@ -3352,7 +3371,7 @@ ${LOOK_CSS}
         '<span class="msg" data-msg="' + esc(t.id) + '"></span></div></div>';
     } else if (t.status === "needs-go-ahead") {
       var plan = t.pm && t.pm.ask && t.pm.ask.kind === "plan";
-      h += '<div class="tkbox"><b>' + (t.pm && t.pm.ask ? asker : "The plan is ready.") + "</b> " + esc(t.pm && t.pm.ask ? t.pm.ask.text : "Nothing in your files has changed yet.") +
+      h += hitsHtml(t) + '<div class="tkbox"><b>' + (t.pm && t.pm.ask ? asker : "The plan is ready.") + "</b> " + esc(t.pm && t.pm.ask ? t.pm.ask.text : "Nothing in your files has changed yet.") +
         (t.plan ? '<div class="md">' + md(t.plan) + "</div>" : "") + sketchesHtml(t) +
         '<textarea data-answer="' + esc(t.id) + '" placeholder="' + (t.plan ? "What to change in the plan, or a note to go with it" : "A note for the team (optional)") + '" aria-label="Your note">' + esc(kept[t.id] || "") + "</textarea>" +
         '<div class="row" style="margin-top:8px">' +
@@ -3551,7 +3570,7 @@ ${LOOK_CSS}
       '<div class="resends" aria-hidden="true">' + ENDS.map(function (e) { return r.ends[e[0]] ? '<span class="e-' + e[0] + '" style="flex:' + r.ends[e[0]] + '"></span>' : ""; }).join("") + "</div>" +
       '<ul class="reskey">' + ENDS.map(function (e) { return r.ends[e[0]] ? '<li><i class="e-' + e[0] + '"></i>' + r.ends[e[0]] + " " + e[1] + "</li>" : ""; }).join("") + "</ul>" +
       (few ? '<p class="say" style="margin:12px 0 0">Too few to say much yet. From about 5 finished tickets the numbers start to help.</p>' : "")
-      : "<b>No finished tickets to count yet.</b><p class=\"say\" style=\"margin:4px 0 0\">Keep one, or close one and say why, and it shows here.</p>") + "</div>";
+      : "<b>No finished tickets to count yet.</b><p class=\"say\" style=\"margin:4px 0 0\">Keep one, or close one and say why, and it shows here.</p>") + (r.checks && r.checks.kept ? '<p class="say" style="margin:12px 0 0"><b>Checks from your fixes:</b> ' + r.checks.kept + " kept, " + r.checks.caught + (r.checks.caught === 1 ? " mistake" : " mistakes") + " caught before you saw " + (r.checks.caught === 1 ? "it" : "them") + ", " + r.checks.alarms + (r.checks.alarms === 1 ? " false alarm" : " false alarms") + ".</p>" : "") + "</div>";
     h += haikuHtml(r);
     if (r.change) h += '<div class="card"><h2>Your newest 10 and the 10 before</h2><table><thead><tr><th>Tickets</th><th>Went well</th><th>Middle ticket used</th></tr></thead><tbody>' +
       [["Newest 10", r.change.after], ["10 before", r.change.before]].map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1].well + " of 10</td><td>" + usedWord(x[1]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -5459,7 +5478,9 @@ ${LOOK_CSS}
   function drawRules(r) {
     if (!r || !r.pairs) return; rulesNow = r;
     $("rulesum").textContent = r.n ? r.n + (r.n === 1 ? " line" : " lines") + ", about " + r.tokens + " tokens in every session. Every ticket follows them." : "No rules yet. Add one, and every session follows it. The AI also offers one when it learns it, and you decide.";
-    $("rulelist").innerHTML = (r.list || []).map(function (l, i) { return "<li><span>" + esc(l.text) + "</span><small>" + PLACES[l.where] + '</small><button type="button" data-out="' + i + '">Remove</button></li>'; }).join("");
+    $("rulelist").innerHTML = (r.list || []).map(function (l, i) { return "<li><span>" + esc(l.text) + "</span><small>" + PLACES[l.where] + '</small><button type="button" data-out="' + i + '">Remove</button></li>'; }).join("") + (r.checks || []).map(function (c, i) {
+      return "<li><span>" + esc(c.say) + "</span><small>Check" + (c.caught ? ", caught " + c.caught : "") + (c.wrong ? ". You kept " + c.alarms + " tickets past it, so it may be wrong" : "") + '</small><button type="button" data-out="' + (r.list.length + i) + '" title="' + esc(c.kind === "test" ? c.test : (c.words === null ? "No changes to " : c.words + " in ") + c.files) + '">Remove</button></li>';
+    }).join("");
     drawLessons(r);
     var lesson = r.undo && r.undo.where === "lesson", undo = r.undo ? '<div class="rulepair row"><span style="flex:1">Changed.' + (r.undo.saved > 0 ? " Every session is about " + r.undo.saved + " tokens shorter." : "") + '</span><button type="button" data-rule="undo">Undo</button></div>' : "";
     $("lessonundo").innerHTML = lesson ? undo : "";
@@ -5496,7 +5517,11 @@ ${LOOK_CSS}
     }, function (e) { if (id === current) { drawRules(rulesNow); say("rulesmsg", e.message); } });
   }
   $("rulelook").addEventListener("click", function () { sendRule("look"); });
-  $("rulelist").addEventListener("click", function (e) { var b = e.target.closest("[data-out]"); if (b) sendRule("remove", null, null, rulesNow.list[Number(b.getAttribute("data-out"))]); });
+  $("rulelist").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-out]"); if (!b) return;
+    var at = Number(b.getAttribute("data-out")), rules = rulesNow.list.length;
+    if (at < rules) sendRule("remove", null, null, rulesNow.list[at]); else checkPress("drop", rulesNow.checks[at - rules].id, "rulesmsg");
+  });
   $("rulepairs").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rule]"); if (!b) return;
     var what = b.getAttribute("data-rule"), key = b.getAttribute("data-key");
