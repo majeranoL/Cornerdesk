@@ -311,7 +311,7 @@ npm run app</pre><button id="copy">Copy</button></div>
     ["claude", "Writing the plan"], ["claude#2", "Building the page"], ["claude#2", "Running your tests"], ["claude#3", "Reading the changes"], ["claude", "Needs your answer"]
   ];
   let no = 0, step = 4, beats = 0, visits = [], timer;
-  Office.setDesign({ desks: { "claude#2": [3.3, 0], "claude#3": [-3.6, 4.3] } });
+  Office.setDesign({ desks: { "claude#2": [1.5, 0], "claude#3": [-3.6, 4.3] } });
   const hand = (from, to, say) => visits.push({ seat: from, step: visits.length, fresh: true, stops: [{ seat: to, say, key: "v" + visits.length }] });
   function heroModel() {
     const agents = { codex: { state: "waiting", unused: true } };
