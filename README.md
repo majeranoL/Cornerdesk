@@ -2,7 +2,7 @@
 
 <p align="center"><b>A team of AI agents that plan, build and check your code, while you watch them work in a 3D office.</b></p>
 
-<p align="center"><a href="#get-started">Get started</a> &nbsp;·&nbsp; <a href="#guides">Guides</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">What's new</a> &nbsp;·&nbsp; <a href="https://github.com/majeranoL/cornerdesk/issues">Report a problem</a></p>
+<p align="center"><a href="https://majeranol.github.io/Cornerdesk/">Website</a> &nbsp;·&nbsp; <a href="#get-started">Get started</a> &nbsp;·&nbsp; <a href="#guides">Guides</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">What's new</a> &nbsp;·&nbsp; <a href="https://github.com/majeranoL/cornerdesk/issues">Report a problem</a></p>
 
 It's for you if you build with Claude Code or Codex and you're tired of copying plans and review comments from one window to another. Say what you want in a chat. A project manager plans it and builds it on its own branch, your tests run, and on bigger changes a separate check follows. It works with [Claude Code](https://code.claude.com/docs) and [Codex](https://developers.openai.com/codex), or with an API key for DeepSeek, Kimi, Xiaomi MiMo and others.
 
