@@ -1,18 +1,18 @@
-# Cornerdesk
+<p align="center"><img src="docs/readme/office.webp" width="100%" alt="Cornerdesk: give your AI coding agents an office. Three agents plan, build and check a ticket in a 3D office, then you press Keep."></p>
 
-**A team of AI agents that plan, build and check your code, while you watch them work in a 3D office.**
+<p align="center"><b>A team of AI agents that plan, build and check your code, while you watch them work in a 3D office.</b></p>
 
-![The AI Office: the team at their desks, with their shared memory in the middle](docs/office.png)
+<p align="center"><a href="#get-started">Get started</a> &nbsp;·&nbsp; <a href="#guides">Guides</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">What's new</a> &nbsp;·&nbsp; <a href="https://github.com/majeranoL/cornerdesk/issues">Report a problem</a></p>
 
-Say what you want in a chat. A project manager plans it and builds it on its own branch, your tests run, and on bigger changes a separate check follows. Then you look at what changed and press **Keep** or **Throw it away**.
+It's for you if you build with Claude Code or Codex and you're tired of copying plans and review comments from one window to another. Say what you want in a chat. A project manager plans it and builds it on its own branch, your tests run, and on bigger changes a separate check follows. It works with [Claude Code](https://code.claude.com/docs) and [Codex](https://developers.openai.com/codex), or with an API key for DeepSeek, Kimi, Xiaomi MiMo and others.
 
-It works with [Claude Code](https://code.claude.com/docs) and [Codex](https://developers.openai.com/codex) on the plan you already have, or with an API key for DeepSeek, Kimi, Xiaomi MiMo and others. What the team learns goes into notes they all share, which you can open in [Obsidian](https://obsidian.md).
-
-## Who it's for
-
-- You build with Claude Code or Codex, and you're tired of copying plans and review comments from one window to another.
-- You want to see each change before it touches your code.
-- You have one AI plan. Claude or Codex alone is enough, and new projects start with settings made for Claude Pro.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/readme/keep.webp" alt="A finished ticket with its changed lines and two buttons, Keep and Throw it away"><br><b>You have the last word</b><br>Look over each change, then press Keep or Throw it away.</td>
+<td width="33%" valign="top"><img src="docs/readme/plan.webp" alt="A bar for the 5-hour limit with its first 5 percent filled"><br><b>One AI plan is enough</b><br>On the Pro settings, a ticket stops and asks at about 5% of your 5-hour limit.</td>
+<td width="33%" valign="top"><img src="docs/readme/memory.webp" alt="The glowing sphere in the office that stands for the shared notes"><br><b>They remember</b><br>What the team learns goes into notes they share, which you can open in <a href="https://obsidian.md">Obsidian</a>.</td>
+</tr>
+</table>
 
 ## Get started
 
@@ -36,8 +36,13 @@ The app takes it from there:
 
 - **Your code:** in a project with Git, nothing is merged into your branch until you press **Keep**. A folder without Git has no such step, and the app offers to start Git for you.
 - **GitHub and deploys:** nothing goes out until you tick or press it. A switch in Settings lets finished tickets be kept, pushed and deployed without asking, and it starts off.
-- **Your plan's limit:** on the Pro settings, a ticket stops and asks once it has used about 5% of your 5-hour Claude limit.
 - **Your sign-ins:** the app never reads or keeps them. API keys stay on your computer, outside your projects, and the app encrypts them where your system can.
+
+## Make the office your own
+
+![Five offices on one floor, each in its own style, with a break room](docs/readme/offices.webp)
+
+A new project opens with five empty offices, and you hire who you need. Each office runs on one AI: orange shirts are Claude, blue ones are Codex. [Draw rooms, move desks and pick colors](docs/office-design.md).
 
 ## How finished it is
 
