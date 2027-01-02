@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cornerdesk</title>
+<meta name="claude:search" content="Landing page for Cornerdesk, a free open-source desktop app where AI agents plan, build and check code in a 3D office. Visitors watch the office work on a sample ticket, press Keep or Throw it away, try office styles and copy the commands to run it. Light aqua, white and deep teal.">
+<meta name="description" content="A free, open-source desktop app where AI agents plan, build and check your code in a 3D office. Nothing joins your branch until you press Keep.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173440'/%3E%3Cpath d='M7 12h18v4h-3v9h-4v-9H7z' fill='%23ff8a3d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light;--aqua:#bfe4e6;--aqua-2:#dff1f2;--ink:#14262e;--soft:#3e545e;--line:#14262e1f;--teal:#173440;--orange:#ff8a3d;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+h1{font-size:clamp(40px,5.2vw,64px);line-height:1.04;letter-spacing:-.025em}
+h2{font-size:clamp(32px,3.8vw,44px);line-height:1.1;letter-spacing:-.02em}
+h3{font-size:18px;line-height:1.35}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:4px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f5cb0;outline-offset:3px;border-radius:8px}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.soft{color:var(--soft)}
+.lead{font-size:19px;line-height:1.5;max-width:34em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid transparent;border-radius:10px;font-weight:600;text-decoration:none;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.main{background:var(--orange);color:#1d1405}.main:hover{background:#ff9c5a}
+.dark{background:var(--ink);color:#fff}.dark:hover{background:#25404c}
+.quiet{background:#fff;border-color:var(--line)}.quiet:hover{background:#eef4f5}
+canvas{display:block;width:100%;height:100%}
+
+.hero{background:var(--aqua);overflow:clip}
+nav{display:flex;align-items:center;gap:32px;padding-block:20px}
+nav a{text-decoration:none}nav a:not(.logo,.btn):hover{text-decoration:underline}
+.logo{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-right:auto}
+.logo i{font-style:normal;color:#9a3a10}.logo b{font-weight:600;color:#17509e}
+nav .btn{min-height:44px;padding-inline:16px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;min-height:min(680px,calc(100svh - 84px));padding-bottom:40px}
+.pitch{display:grid;gap:24px;position:relative;z-index:2}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:15px;color:var(--soft)}
+.stage{position:relative;height:clamp(440px,52vw,640px);margin-inline:-24px 48px}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.tag{position:absolute;left:0;top:0;padding:4px 8px;background:#fff;border-radius:6px;font-size:13px;line-height:18px;white-space:nowrap;box-shadow:0 1px 2px #14262e26}
+.tag b{font-weight:600}.tag span{display:block;color:var(--soft)}
+.tag.ask{background:#ffd27a}.tag.ask span{color:#3d2a05}
+.pitch,.stage,.ticket{grid-row:1}.pitch{grid-column:1}.stage,.ticket{grid-column:2}
+.ticket{align-self:end;justify-self:end;width:300px;padding:20px;background:#fff;border-radius:16px;box-shadow:0 12px 32px #14262e2e;z-index:3;position:relative}
+.ticket header{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}
+.ticket h3{margin-top:4px;font-size:20px}
+.ticket ol{display:grid;gap:4px;margin-block:12px 16px;font-size:15px}
+.ticket li{display:flex;align-items:center;gap:10px;color:#64777f}
+.ticket li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #9db0b7}
+.ticket .past{color:var(--ink)}.ticket .past::before{background:#23935a;box-shadow:none}
+.ticket .now{color:var(--ink);font-weight:600}.ticket .now::before{background:var(--orange);box-shadow:none}
+.pair{display:flex;gap:8px}.pair .btn{min-height:44px;padding-inline:16px;flex:1 1 auto;white-space:nowrap}
+.ticket .said{min-height:44px;font-size:15px;line-height:22px}
+
+section{padding-block:clamp(72px,9vw,120px)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);align-items:center}
+.stack{display:grid;gap:20px;align-content:center}
+.facts{display:grid;gap:16px;margin-top:12px}
+.facts li{padding-top:16px;border-top:1px solid var(--line)}
+.review{background:var(--aqua-2);border-radius:20px;padding:clamp(20px,3vw,36px);display:grid;gap:20px}
+.review>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.shots figcaption{font-size:15px;margin-bottom:8px;color:var(--soft)}
+.phone{height:250px;background:#fff;border-radius:16px;overflow:hidden;font-size:13px;line-height:18px;position:relative;box-shadow:0 1px 2px #14262e1f}
+.bar{display:flex;justify-content:space-between;align-items:center;height:44px;padding-inline:12px;background:#2f5d45;color:#fff;font-weight:600}
+.bad .bar{gap:20px;white-space:nowrap;justify-content:flex-start}.bad .bar span{flex:none}
+.burger{width:18px;height:12px;border-block:2px solid;position:relative}.burger::after{content:"";position:absolute;inset:3px 0 auto;border-top:2px solid}
+.pic{height:92px;background:linear-gradient(#cfe0d2,#cfe0d2) 0 0/100% 58% no-repeat,#a9c4ae}
+.body{padding:12px;display:grid;gap:8px}.body i{height:8px;border-radius:4px;background:#e3eae4}.body i:last-child{width:60%}
+.diff{margin:0;padding:12px 16px;background:#fff;border-radius:12px;font-size:13px;line-height:22px;overflow-x:auto}
+.del{color:#a32626}.add{color:#17693b}
+
+.plan{background:#ffd84d}
+.plan .two{grid-template-columns:1fr 1fr}
+.meter{display:grid;gap:12px}
+.meter .track{height:72px;border-radius:12px;background:#14262e1f;position:relative}
+.meter .used{position:absolute;inset:0 auto 0 0;width:5%;min-width:14px;background:var(--ink);border-radius:12px 4px 4px 12px}
+.meter .cap{display:flex;justify-content:space-between;gap:24px;font-size:15px}
+.meter .big{font-size:clamp(48px,7vw,80px);line-height:1;font-weight:600;letter-spacing:-.03em}
+.ais{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:12px}
+.ais dt{font-weight:600}
+
+.memory{background:var(--teal);color:#eaf6f7;padding-block:0;overflow:clip}
+.memory .two{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.brain canvas{position:absolute;inset:0}
+.memory .soft{color:#b4cdd4}
+.brain{align-self:stretch;min-height:clamp(360px,46vw,600px);position:relative;margin-left:calc(min(0px,(1240px - 100vw)/2) - 20px)}
+.memory .stack{padding-block:72px}
+.notes{display:grid;gap:12px;margin-top:8px}
+.notes li{background:#214654;border-radius:12px;padding:16px 20px}
+.notes small{font-size:14px;color:#b4cdd4;display:block}
+
+.yours{padding-bottom:0;background:linear-gradient(#fff 50%,var(--aqua-2) 50%)}
+.yours .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px clamp(32px,6vw,88px);align-items:end}
+.looks{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.looks button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;background:#fff;border:1px solid var(--line);border-radius:10px;transition:background-color .15s var(--ease)}
+.looks button:hover{background:#eef4f5}
+.looks button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.looks i{width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+.floor{position:relative;height:clamp(320px,50vw,660px);margin-top:16px}
+
+.start{background:var(--orange);color:#1d1405}
+.start .soft{color:#4a2a10}
+.start .two{align-items:start}
+.code{background:#1d1405;color:#fff3e8;border-radius:16px;padding:20px;position:relative}
+.code pre{margin:0;font-size:15px;line-height:28px;overflow-x:auto;padding-right:76px}
+.code button{position:absolute;right:12px;top:12px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#3a2a14;color:#fff3e8}
+.code button:hover{background:#4b3820}
+.steps{counter-reset:n;display:grid;gap:12px;margin-top:24px}
+.steps li{counter-increment:n;display:grid;grid-template-columns:28px 1fr}
+.steps li::before{content:counter(n);font-weight:600}
+.state{display:grid;gap:12px}
+footer{background:var(--teal);color:#eaf6f7;padding-block:32px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px}
+footer p{margin-right:auto}
+
+@media(max-width:1000px){
+ .top,.two,.memory .two,.plan .two,.yours .head{grid-template-columns:minmax(0,1fr)}
+ .top{padding-block:24px 40px;gap:8px}
+ .stage{height:clamp(300px,74vw,560px);margin-inline:-20px}
+ .pitch,.stage,.ticket{grid-area:auto}
+ .ticket{justify-self:stretch;width:auto;max-width:480px}
+ .brain{margin-inline:-20px;min-height:clamp(300px,70vw,480px)}
+ .memory .stack{padding-block:0 72px}
+}
+@media(max-width:640px){
+ nav a:not(.logo,.btn){display:none}
+ .pitch{gap:20px}.acts .btn{flex:1 1 100%}
+ .tag:not(.ask,.busy,.sign){display:none}
+ .shots .phone{height:220px}
+ .floor{height:300px}
+ .code pre{padding-right:0}.code button{position:static;margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Cornerdesk"><i>Corner</i><b>desk</b></a>
+    <a href="#keep">How it works</a>
+    <a href="#yours">The office</a>
+    <a href="https://github.com/majeranoL/cornerdesk#guides">Guides</a>
+    <a class="btn dark" href="https://github.com/majeranoL/cornerdesk">GitHub</a>
+  </nav>
+  <main class="wrap top" id="top">
+    <div class="pitch">
+      <h1>Give your AI coding agents an office</h1>
+      <p class="lead">Ask for a change in plain words. Your agents plan it, build it on its own branch and check it, and you can watch them do it. It joins your code only when you press Keep.</p>
+      <div class="acts"><a class="btn main" href="#start">Run it on your computer</a><a class="btn quiet" href="https://github.com/majeranoL/cornerdesk">See the code</a></div>
+      <p class="note">Free and open source, for Windows and Linux. There is no installer yet.</p>
+    </div>
+    <div class="stage" id="stage"><canvas role="img" aria-label="A small 3D office where three AI agents work at their desks around a glowing blue sphere that stands for their shared notes"></canvas><div class="tags" aria-hidden="true"></div>
+    </div>
+    <div class="ticket" id="ticket">
+      <header><span id="tno"></span><span>Sample ticket</span></header>
+      <h3 id="ttl"></h3>
+      <ol id="steps"></ol>
+      <div class="pair" id="choice"><button class="btn main" id="keepIt">Keep</button><button class="btn quiet" id="toss">Throw it away</button></div>
+      <p class="said" id="said" role="status" hidden></p>
+    </div>
+  </main>
+</div>
+
+<section id="keep"><div class="wrap two">
+  <div class="stack">
+    <h2>You look first, then it joins your code</h2>
+    <p class="lead soft">Every change waits for you with what was asked, what the tests said and each line that changed. For many web pages you also get a picture before and after.</p>
+    <ul class="facts">
+      <li><h3>Built on its own branch</h3><p class="soft">In a project with Git, your branch stays as it is while the agents work.</p></li>
+      <li><h3>Tested before you see it</h3><p class="soft">The app runs your own tests. Bigger changes also get a separate check by a second agent.</p></li>
+      <li><h3>Nothing goes out unless you say so</h3><p class="soft">Pushing and deploying are boxes you tick. They start empty every time.</p></li>
+    </ul>
+  </div>
+  <div class="review">
+    <header><h3>Fix the menu on phones</h3><span class="soft">Tests passed</span></header>
+    <div class="shots">
+      <figure><figcaption>Before</figcaption><div class="phone bad" role="img" aria-label="A bakery page on a phone. The menu runs off the side of the screen."><div class="bar"><span>Luna Bakery</span><span>Bread</span><span>Cakes</span><span>Orders</span><span>Contact</span></div><div class="pic"></div><div class="body"><b>Fresh from 6 AM</b><i></i><i></i></div></div></figure>
+      <figure><figcaption>After</figcaption><div class="phone" role="img" aria-label="The same page with the menu behind one button, so everything fits"><div class="bar"><span>Luna Bakery</span><span class="burger"></span></div><div class="pic"></div><div class="body"><b>Fresh from 6 AM</b><i></i><i></i></div></div></figure>
+    </div>
+    <pre class="diff" tabindex="0" aria-label="Changed lines"><span class="soft">menu.css</span>
+<span class="del">- .menu { display: flex }</span>
+<span class="add">+ .menu { display: none }</span>
+<span class="add">+ .menu.open { display: grid }</span></pre>
+    <div class="soft" style="font-size:15px">A made-up bakery, laid out like a ticket in the app.</div>
+  </div>
+</div></section>
+
+<section class="plan"><div class="wrap two">
+  <div class="meter">
+    <p class="big">5%</p>
+    <div class="track" role="img" aria-label="A bar for the 5-hour Claude limit with the first 5 percent filled"><div class="used"></div></div>
+    <p class="cap"><span>A ticket pauses here and asks you</span><span>Your 5-hour limit</span></p>
+  </div>
+  <div class="stack">
+    <h2>It works with the AI plan you already have</h2>
+    <p class="lead">One plan is enough. With the Claude Pro settings, a ticket stops once your 5-hour limit has moved by about 5%, and you choose whether it goes on.</p>
+    <dl class="ais">
+      <div><dt>With your plan</dt><dd>Claude Code or Codex. You sign in with their own tools, and Cornerdesk never keeps that sign-in.</dd></div>
+      <div><dt>With your own API key</dt><dd>DeepSeek, Kimi, Xiaomi MiMo and others. Keys stay on your computer.</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="memory"><div class="wrap two">
+  <div class="brain" id="brain"><canvas role="img" aria-label="The glowing sphere in the middle of the office, which stands for the shared notes"></canvas></div>
+  <div class="stack">
+    <h2>Tell them once, and the whole team knows</h2>
+    <p class="lead soft">What the agents learn goes into plain notes they all read before the next job. Open them in Obsidian, change a line or take it back.</p>
+    <ul class="notes">
+      <li><small>A rule you gave</small>Use one short line on the login page</li>
+      <li><small>A lesson from a past ticket</small>The contact form needs the country code</li>
+      <li><small>A check made from your fix</small>No pop-ups. Later tickets have to pass this one</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="yours" id="yours">
+  <div class="wrap">
+    <div class="head"><h2>Make the office your own</h2><p class="lead soft">A new project opens with five empty offices, and you hire who you need. Draw rooms on the floor, move the desks and pick the colors. Each office runs on one AI: orange shirts here are Claude, blue ones are Codex.</p></div>
+    <div class="looks" id="looks" role="group" aria-label="Office style"></div>
+  </div>
+  <div class="floor" id="floor"><canvas role="img" aria-label="Five offices side by side with a break room: Software, Design, Marketing, Research and Customer support"></canvas><div class="tags" aria-hidden="true"></div></div>
+</section>
+
+<section class="start" id="start"><div class="wrap two">
+  <div class="stack">
+    <h2>Run it from the code today</h2>
+    <p class="lead">Version 0.2 is still being built and nothing is released yet, so expect some rough edges.</p>
+    <div class="state">
+      <p>Each change is tested on Windows and Linux with stand-in AIs, because real ones would use up a plan. Mac isn't tested yet.</p>
+      <p>Found something broken? <a href="https://github.com/majeranoL/cornerdesk/issues">Tell me on GitHub</a>.</p>
+    </div>
+  </div>
+  <div>
+    <div class="code"><pre id="cmd" tabindex="0">git clone https://github.com/majeranoL/cornerdesk.git
+cd cornerdesk
+npm install
+npm run app</pre><button id="copy">Copy</button></div>
+    <p class="soft" style="margin-top:12px">You need Git and Node.js 22.12 or newer.</p>
+    <ol class="steps">
+      <li>Connect Claude Code or Codex. The app can install either one.</li>
+      <li>Choose your project folder and press Set it up.</li>
+      <li>Add a project manager. That is all the team you need.</li>
+      <li>Ask for something small, then look over what comes back.</li>
+    </ol>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Made by <a href="https://majeranol.github.io/portfolio/">Lian Majerano</a></p>
+  <a href="https://github.com/majeranoL/cornerdesk">GitHub</a>
+  <a href="https://github.com/majeranoL/cornerdesk#guides">Guides</a>
+  <a href="https://github.com/majeranoL/cornerdesk/blob/main/LICENSE">Apache-2.0 license</a>
+</div></footer>
+
+<!-- The office keeps one design per copy of its code, so the styled floor below gets a copy of its own. -->
+<script src="office.js"></script>
+<script>const Office = window.OfficeScene;</script>
+<script src="office.js"></script>
+<script>
+{
+  const Floor = window.OfficeScene, $ = (id) => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seconds = () => performance.now() / 1000;
+
+  // Draws an office into host, 30 times a second while it is on screen. look() gives what to show now.
+  function show(S, host, view, look, name) {
+    const canvas = host.querySelector("canvas"), ctx = canvas.getContext("2d"), layer = host.querySelector(".tags");
+    const anim = S.newAnim(), tags = {};
+    let w = 0, h = 0, seen = false, last = -1;
+    function paint() {
+      if (!w || !h) return;
+      const t = seconds(), model = look(), v = view(w), cam = S.draw(ctx, w, h, v, model, t, anim, !still);
+      if (!name) return;
+      for (const [id, x, y, z, title, line, cls] of name(S, model, anim)) {
+        const el = tags[id] ||= layer.appendChild(Object.assign(document.createElement("div"), { innerHTML: "<b></b><span></span>" }));
+        el.className = "tag " + cls;
+        el.firstChild.textContent = title; el.lastChild.textContent = line; el.lastChild.hidden = !line;
+        const p = S.project(cam, [x, y, z]), half = el.offsetWidth / 2;
+        el.style.transform = `translate(${Math.round(Math.max(8, Math.min(w - half * 2 - 8, p[0] - half)))}px,${Math.round(p[1] - el.offsetHeight)}px)`;
+      }
+    }
+    const size = new ResizeObserver(() => {
+      const d = Math.min(2, devicePixelRatio || 1);
+      w = host.clientWidth; h = host.clientHeight;
+      canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); paint();
+    });
+    size.observe(host);
+    const near = new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && !still) requestAnimationFrame(tick); });
+    near.observe(host);
+    function tick(ms) { if (!seen) return; if (ms - last > 32) { last = ms; paint(); } requestAnimationFrame(tick); }
+    return paint;
+  }
+
+  // The hero: one sample ticket after another, each waiting for the visitor's Keep.
+  const tickets = ["Add a contact page", "Fix the menu on phones", "Show prices in pesos"];
+  const names = ["Plan", "Build", "Run the tests", "Check the changes", "Your turn"];
+  const team = { claude: "Mia, project manager", "claude#2": "Leo, developer", "claude#3": "Ana, QA" };
+  const at = [ // who works, and what their tag says, step by step
+    ["claude", "Writing the plan"], ["claude#2", "Building the page"], ["claude#2", "Running your tests"], ["claude#3", "Reading the changes"], ["claude", "Needs your answer"]
+  ];
+  let no = 0, step = 4, beats = 0, visits = [], timer;
+  Office.setDesign({ desks: { "claude#2": [3.3, 0], "claude#3": [-3.6, 4.3] } });
+  const hand = (from, to, say) => visits.push({ seat: from, step: visits.length, fresh: true, stops: [{ seat: to, say, key: "v" + visits.length }] });
+  function heroModel() {
+    const agents = { codex: { state: "waiting", unused: true } };
+    for (const id in team) agents[id] = { state: "waiting", level: "ok" };
+    if (step < 4) agents[at[step][0]].state = "working";
+    return { run: "page", agents, visits, beats, trips: beats, tripBy: "claude", holder: at[Math.min(step, 4)][0],
+      waiting: step === 4 ? { seat: "claude", kind: "keep" } : null,
+      phases: names.slice(0, 4).map((name, i) => ({ name, state: i < step ? "past" : i === step ? "now" : "next" })) };
+  }
+  function heroTags(S, model, anim) {
+    const seats = S.layout(model.agents);
+    return Object.keys(team).map((id) => {
+      const [x, y, z] = anim.at[id] || [seats[id].x, 2.05, -3.5 + seats[id].dz], on = step < 5 && at[step][0] === id;
+      return [id, x, y + 0.25, z, team[id], on ? at[step][1] : "", on ? (step === 4 ? "ask" : "busy") : ""];
+    });
+  }
+  const paintHero = show(Office, $("stage"), (w) => ({ ...Office.DEF, zoom: w < 700 ? 1.08 : 1.02 }), heroModel, heroTags);
+  show(Office, $("brain"), () => ({ ...Office.DEF, zoom: 2.5, panX: 0, panY: 20 }), heroModel);
+
+  function draw() {
+    $("tno").textContent = "T-" + (12 + no); $("ttl").textContent = tickets[no % tickets.length];
+    $("steps").innerHTML = names.map((n, i) => `<li class="${i < step ? "past" : i === step ? "now" : ""}">${n}</li>`).join("");
+    $("choice").hidden = step !== 4; $("choice").style.display = step === 4 ? "" : "none";
+    $("said").hidden = step === 4;
+    if (step < 4) $("said").textContent = "The team is on it. You are asked at the end.";
+    if (still) paintHero();
+  }
+  function go() {
+    step++;
+    if (step === 1) hand("claude", "claude#2", "Here's the plan");
+    if (step === 3) hand("claude#2", "claude#3", "Ready to check");
+    draw();
+    if (step < 4) timer = setTimeout(go, step === 2 ? 3200 : 5200);
+  }
+  function answer(kept) {
+    clearTimeout(timer); step = 5; if (kept) beats++; draw();
+    $("said").textContent = kept ? "Kept. It is in your branch now, and the lesson goes into the notes." : "Thrown away. Your code is as it was.";
+    timer = setTimeout(() => { no++; step = -1; go(); }, still ? 2500 : 6500);
+  }
+  $("keepIt").onclick = () => answer(true); $("toss").onclick = () => answer(false);
+  draw();
+
+  // The styled floor: the five offices a new project opens with, and a few people hired.
+  const offices = ["Software", "Design", "Marketing", "Research", "Customer support"].map((name, i) => ({ id: "o" + i, name, purpose: "" }));
+  const boxes = [null, [6, -5, 14, 5], [14, -5, 22.5, 5], [-6, 5, 4, 13], [4, 5, 13, 13], [13, 5, 22.5, 13]];
+  // Each office runs on one AI: orange shirts are Claude, blue ones are Codex.
+  const hired = [["claude", 0], ["claude#2", 0], ["claude#3", 0], ["codex#2", 1], ["codex#3", 1], ["claude#4", 2], ["claude#5", 2], ["codex#4", 3], ["codex#5", 3], ["claude#6", 4], ["claude#7", 4]];
+  const people = { codex: { state: "waiting", unused: true } };
+  hired.forEach(([id], i) => { people[id] = { state: i % 3 === 1 ? "waiting" : "working", level: "ok", name: id }; });
+  const base = Floor.followOffices({ main: { size: [12, 10] } }, { offices, members: hired.map(([name, o]) => ({ name, office: "o" + o })) });
+  base.rooms.forEach((r, i) => { r.box = boxes[i + 1]; });
+  Floor.setDesign(base);
+  const styles = [{ id: "", name: "Warm wood", wall: "#9b9794", ground: "#a86a52" }, ...Floor.styles];
+  const signs = () => offices.map((o, i) => {
+    const [x0, z0, x1] = boxes[i] || [-6, -5, 6];
+    return [o.id, (x0 + x1) / 2, z0 < 0 ? 3.3 : 1.6, z0, o.name, "", "sign"];
+  });
+  const paintFloor = show(Floor, $("floor"), (w) => ({ ...Floor.DEF, zoom: 1.05 }), () => ({ run: "floor", agents: people, phases: [], holder: null }), signs);
+  $("looks").innerHTML = styles.map((s, i) => `<button data-i="${i}" aria-pressed="${!i}"><i style="--a:${s.wall};--b:${s.ground}"></i>${s.name}</button>`).join("");
+  $("looks").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const { wall, ground, top, floor } = styles[b.dataset.i];
+    Floor.setDesign({ ...base, look: top && { wall, ground, top, floor } });
+    for (const o of $("looks").children) o.setAttribute("aria-pressed", o === b);
+    paintFloor();
+  };
+
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("cmd").textContent); $("copy").textContent = "Copied"; }
+    catch { getSelection().selectAllChildren($("cmd")); $("copy").textContent = "Press Ctrl+C"; }
+    setTimeout(() => { $("copy").textContent = "Copy"; }, 2000);
+  };
+}
+</script>
+</body>
+</html>
